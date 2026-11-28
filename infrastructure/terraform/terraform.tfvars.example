@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (gitignored). No secrets here: the DigitalOcean token
+# comes from the DIGITALOCEAN_TOKEN environment variable.
+region                = "sgp1"
+cluster_name          = "fleetos"
+shared_pool_min_nodes = 2
+shared_pool_max_nodes = 4
+enable_prod_pool      = false # true from Sprint 12
