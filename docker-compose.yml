@@ -1,0 +1,158 @@
+# Local development stack (ADR-0013). Start one profile or several:
+#   docker-compose --profile core up -d
+#   docker-compose --profile core --profile messaging up -d
+# Application services and frontends join the `full` profile from Sprint 3.
+name: fleetos
+
+services:
+  # ---------------------------------------------------------------- core
+  postgres:
+    image: postgres:17.6-alpine
+    profiles: [core, full]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?copy .env.example to .env}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?}
+      FLEET_DB_PASSWORD: ${FLEET_DB_PASSWORD:?}
+      BOOKING_DB_PASSWORD: ${BOOKING_DB_PASSWORD:?}
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:?}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?}
+      ASSISTANT_DB_PASSWORD: ${ASSISTANT_DB_PASSWORD:?}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 512m
+
+  redis:
+    image: redis:7.4.5-alpine
+    profiles: [core, full]
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 192m
+
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    profiles: [core, full]
+    restart: unless-stopped
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+    mem_limit: 128m
+
+  # ----------------------------------------------------------- messaging
+  redpanda:
+    image: redpandadata/redpanda:v25.1.9
+    profiles: [messaging, full]
+    restart: unless-stopped
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=512M
+      - --reserve-memory=0M
+      - --overprovisioned
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://localhost:19092
+    ports: ["127.0.0.1:19092:19092"]
+    volumes: [redpanda-data:/var/lib/redpanda/data]
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    mem_limit: 768m
+
+  redpanda-console:
+    image: redpandadata/console:v3.1.2
+    profiles: [messaging, full]
+    restart: unless-stopped
+    environment:
+      KAFKA_BROKERS: redpanda:9092
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      redpanda: { condition: service_healthy }
+    mem_limit: 256m
+
+  # ------------------------------------------------------- observability
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.130.0
+    profiles: [observability, full]
+    restart: unless-stopped
+    command: ["--config=/etc/otel/config.yaml"]
+    ports: ["127.0.0.1:4317:4317", "127.0.0.1:4318:4318"]
+    volumes: ["./infrastructure/docker/otel/config.yaml:/etc/otel/config.yaml:ro"]
+    mem_limit: 256m
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [observability, full]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./infrastructure/docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    mem_limit: 512m
+
+  loki:
+    image: grafana/loki:3.5.3
+    profiles: [observability, full]
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    ports: ["127.0.0.1:3100:3100"]
+    volumes:
+      - ./infrastructure/docker/loki/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki-data:/loki
+    mem_limit: 384m
+
+  tempo:
+    image: grafana/tempo:2.8.2
+    profiles: [observability, full]
+    restart: unless-stopped
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    ports: ["127.0.0.1:3200:3200"]
+    volumes:
+      - ./infrastructure/docker/tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    mem_limit: 384m
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    profiles: [observability, full]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?copy .env.example to .env}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports: ["127.0.0.1:3000:3000"]
+    volumes:
+      - ./infrastructure/docker/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    mem_limit: 384m
+
+volumes:
+  postgres-data:
+  redis-data:
+  redpanda-data:
+  prometheus-data:
+  loki-data:
+  tempo-data:
+  grafana-data:
