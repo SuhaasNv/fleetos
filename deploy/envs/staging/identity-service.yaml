@@ -1,0 +1,11 @@
+# identity-service in staging. Promotion = pull request changing image.digest.
+image:
+  repository: ghcr.io/OWNER/fleetos/identity-service # TODO: replace OWNER
+  digest: sha256:0000000000000000000000000000000000000000000000000000000000000000 # PLACEHOLDER: replaced by CI
+port: 4001
+replicaCount: 2
+env:
+  NODE_ENV: production
+  APP_ENV: staging
+pdb:
+  enabled: true

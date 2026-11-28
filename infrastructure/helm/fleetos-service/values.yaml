@@ -1,0 +1,52 @@
+# Defaults for one NestJS service. Per-environment overrides live in deploy/envs/<env>/.
+
+# Overrides the release name used for resource names.
+nameOverride: ""
+
+replicaCount: 1
+
+image:
+  repository: ""   # required, e.g. ghcr.io/<owner>/fleetos/identity-service
+  digest: ""       # preferred: sha256:... (promoted unchanged across environments)
+  tag: ""          # used only when digest is empty; "latest" is rejected
+  pullPolicy: IfNotPresent
+
+# Container port the service listens on.
+port: 4001
+
+# Plain environment variables. Secrets arrive later as SealedSecrets (ADR-0016)
+# and are referenced through envFromSecrets.
+env: {}
+envFromSecrets: []   # names of Secrets to load with envFrom
+
+probes:
+  path: /health
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
+
+serviceAccount:
+  create: true
+  name: ""
+
+service:
+  port: 80
+
+# Gateway API route to the service (ADR-0017). Off by default: only the API
+# gateway and the frontends are exposed.
+httpRoute:
+  enabled: false
+  hostnames: []
+  parentRefs: []   # e.g. [{name: fleetos, namespace: gateway-system}]
+  path: /
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+nodeSelector: {}
+tolerations: []

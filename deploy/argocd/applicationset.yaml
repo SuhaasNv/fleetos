@@ -1,0 +1,42 @@
+# One Argo CD Application per environment and service (ADR-0015).
+# Applied by hand once in Sprint 3 (after gate G3); not applied by CI.
+# Services are added by extending the list generator (environment x service).
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: fleetos-services
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - { env: dev, service: identity-service }
+          - { env: staging, service: identity-service }
+          - { env: prod, service: identity-service }
+  template:
+    metadata:
+      name: "{{ .service }}-{{ .env }}"
+    spec:
+      project: default
+      sources:
+        - repoURL: https://github.com/OWNER/fleetos.git # PLACEHOLDER: set the real repository
+          targetRevision: main
+          path: infrastructure/helm/fleetos-service
+          helm:
+            releaseName: "{{ .service }}"
+            valueFiles:
+              - "$values/deploy/envs/{{ .env }}/{{ .service }}.yaml"
+        - repoURL: https://github.com/OWNER/fleetos.git # PLACEHOLDER: same repository
+          targetRevision: main
+          ref: values
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .env }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
