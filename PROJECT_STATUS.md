@@ -15,6 +15,7 @@
 - 2026-11-28: [API contracts](docs/api/README.md) (conventions, error codes, endpoint catalogue, OpenAPI drafts for booking and payment), [event contracts](docs/architecture/05-events.md) and [sequence diagrams](docs/architecture/06-sequences.md) for the five critical flows.
 - 2026-11-28: [STRIDE threat model](docs/security/threat-model.md), [component diagrams](docs/architecture/07-components.md) and [design tokens](docs/design/tokens.md) with measured contrast. **Sprint 2 Part A complete. Gate G2 approved by the owner on 2026-11-28; ADRs 0002 to 0019 accepted.**
 - 2026-11-28: Logo concepts A Booked F, B Key tag, C The bay (`docs/design/brand/logo-concepts/`); BMW M4 photo cut out with macOS Vision and placed in direction H's hero with logo A.
+- 2026-11-29: **Sprint 2 Part B foundation built locally** (B2 to B6): pnpm + Turborepo monorepo, empty identity-service, CI workflows, Docker Compose profiles with measured memory, Terraform skeleton (never applied), Helm chart and GitOps layout. See [Sprint 2](docs/project/sprint-02.md#part-b-verification-2026-11-29-local). Nothing pushed.
 - 2026-11-28: Owner chose logo **A Booked F**. [Logo kit and guidelines](docs/design/brand/README.md): symbol, small-size cut, horizontal, stacked, wordmark and reversed lockups, one-colour variants, web icon set, presentation board. 14 car photos identified and cut out ([cars](docs/design/photos/cars/README.md)); direction H now shows real cars.
 
 - 2026-11-28: Sprint 1 requirements pack in `docs/` (29 deliverables, see [Sprint 1](docs/project/sprint-01.md)):
@@ -106,4 +107,5 @@ Architecture decisions (microservices, NestJS, database per service, Redpanda, R
 
 ## Next steps
 
-1. Part B foundation by builder agents: git and GitHub repository (owner's yes to create and push), monorepo, Compose profiles, CI, Terraform skeleton.
+1. Owner's yes to create the public GitHub repository `fleetos` and push `main`; then B7 GitHub environments and the first CI run. Decide first whether the web-sourced car photos stay in a public repository.
+2. Sprint 2 review and retrospective; gate G3 (cluster) before Sprint 3.
