@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FleetOS Spec Sheet homepage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+footer a{display:inline-flex;align-items:center;min-height:44px}
+body{margin:0;background:#F7F8FA}
+a{color:#1D3FCB}a:hover{color:#132C94}
+input::placeholder{color:#5A6480}
+</style>
+</helmet>
+<div style="background-color: #F7F8FA; background-image: linear-gradient(#E3E8F0 1px, transparent 1px), linear-gradient(90deg, #E3E8F0 1px, transparent 1px); background-size: 24px 24px; color: #0B1B3A; font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif; min-height: 2350px">
+<div style="max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 80px; display: flex; flex-direction: column; gap: 48px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; background: #FFFFFF; border: 1px solid #0B1B3A; padding: 0 0 0 16px">
+<a href="#" style="text-decoration: none; color: #0B1B3A; font-weight: 700; font-size: 20px; letter-spacing: 0.02em">FLEETOS <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 400; font-size: 12px; color: #4B5670">REV 1.0</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap">
+<a href="#cars" style="text-decoration: none; font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 0 18px; min-height: 48px; display: inline-flex; align-items: center; border-left: 1px solid #0B1B3A">CARS</a>
+<a href="#compare" style="text-decoration: none; font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 0 18px; min-height: 48px; display: inline-flex; align-items: center; border-left: 1px solid #0B1B3A">COMPARE</a>
+<a href="#" style="text-decoration: none; font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 0 18px; min-height: 48px; display: inline-flex; align-items: center; border-left: 1px solid #0B1B3A; background: #0B1B3A; color: #FFFFFF">SIGN IN</a>
+</nav>
+</header>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 0; border: 1px solid #0B1B3A; background: #FFFFFF">
+<div style="padding: clamp(24px, 4vw, 48px); display: flex; flex-direction: column; gap: 24px; border-bottom: 1px solid #0B1B3A">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4B5670">WHAT YOU SEE IS WHAT YOU PAY</span>
+<h1 style="margin: 0; font-weight: 600; font-size: clamp(40px, 5.8vw, 76px); line-height: 0.98; letter-spacing: -0.015em; text-transform: uppercase; text-wrap: balance">Every price final. Compare by the numbers.</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.5; color: #2E3A55; max-width: 44ch">Compare cars by the numbers that matter for your trip, then book the exact one you picked. The total includes GST and never changes.</p>
+<form aria-label="Search cars" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); border: 1px solid #0B1B3A">
+<label style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid #0B1B3A; margin: -1px 0 0 -1px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #4B5670">LOCATION<input type="text" placeholder="Changi T3" style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 18px; font-weight: 500; color: #0B1B3A; border: 0; background: transparent; padding: 4px 0; min-height: 36px"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid #0B1B3A; margin: -1px 0 0 -1px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #4B5670">PICKUP<input type="text" placeholder="12.12 10:00" style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 18px; font-weight: 500; color: #0B1B3A; border: 0; background: transparent; padding: 4px 0; min-height: 36px"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid #0B1B3A; margin: -1px 0 0 -1px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #4B5670">RETURN<input type="text" placeholder="15.12 10:00" style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 18px; font-weight: 500; color: #0B1B3A; border: 0; background: transparent; padding: 4px 0; min-height: 36px"></label>
+<button type="submit" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; background: {{accent}}; color: #FFFFFF; border: 0; min-height: 64px; cursor: pointer">SEARCH →</button>
+</form>
+</div>
+<figure style="margin: 0; padding: clamp(20px, 3vw, 32px); display: flex; flex-direction: column; gap: 16px; justify-content: center">
+<svg viewBox="0 0 520 220" role="img" aria-label="Line drawing of a sedan, side view, with dimension lines" style="width: 100%; height: auto">
+<g fill="none" stroke="#0B1B3A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M40 150 L60 112 Q70 96 92 92 L170 86 L218 52 Q232 44 252 44 L340 44 Q360 44 374 56 L414 88 L466 98 Q488 102 490 122 L492 150"></path>
+<path d="M40 150 L98 150 M166 150 L346 150 M414 150 L492 150"></path>
+<circle cx="132" cy="150" r="32"></circle><circle cx="132" cy="150" r="14"></circle>
+<circle cx="380" cy="150" r="32"></circle><circle cx="380" cy="150" r="14"></circle>
+<path d="M188 86 L226 58 Q236 52 250 52 L296 52 L296 86 Z"></path>
+<path d="M306 52 L338 52 Q354 52 364 62 L392 86 L306 86 Z"></path>
+<path d="M300 86 L300 146" stroke-width="1.2"></path>
+</g>
+<g stroke="{{accent}}" stroke-width="1.2" fill="none">
+<path d="M40 196 L492 196 M40 188 L40 204 M492 188 L492 204"></path>
+<path d="M508 44 L508 182 M500 44 L516 44 M500 182 L516 182"></path>
+</g>
+<g font-family="IBM Plex Mono, monospace" font-size="12" fill="#0B1B3A">
+<text x="236" y="214">[LENGTH]</text>
+<text x="452" y="118" transform="rotate(-90 452 118)">[HEIGHT]</text>
+</g>
+</svg>
+<figcaption style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4B5670; display: flex; justify-content: space-between; gap: 8px"><span>SEDAN · SIDE · NOT TO SCALE</span><span>[BOOT L]</span></figcaption>
+</figure>
+</section>
+
+<section id="cars" aria-label="Available cars" style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 style="margin: 0; font-weight: 600; font-size: clamp(26px, 3.4vw, 40px); text-transform: uppercase">Free 12.12 to 15.12</h2>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4B5670">SAMPLE LISTINGS · SPECS FROM MANUFACTURER DATA</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 0; border-top: 1px solid #0B1B3A; border-left: 1px solid #0B1B3A">
+<sc-for list="{{cars}}" as="car" hint-placeholder-count="4">
+<article style="background: #FFFFFF; border-right: 1px solid #0B1B3A; border-bottom: 1px solid #0B1B3A; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #4B5670">{{car.code}}</span>
+<h3 style="margin: 0; font-weight: 600; font-size: 22px; text-transform: uppercase; line-height: 1.1">{{car.name}}</h3>
+<table style="border-collapse: collapse; font-size: 15px; width: 100%">
+<tbody>
+<tr style="border-top: 1px solid #DDE3EE"><th scope="row" style="text-align: left; font-family: 'IBM Plex Mono', monospace; font-weight: 400; font-size: 12px; color: #4B5670; padding: 6px 0">SEATS</th><td style="text-align: right; padding: 6px 0">{{car.seats}}</td></tr>
+<tr style="border-top: 1px solid #DDE3EE"><th scope="row" style="text-align: left; font-family: 'IBM Plex Mono', monospace; font-weight: 400; font-size: 12px; color: #4B5670; padding: 6px 0">BOOT</th><td style="text-align: right; padding: 6px 0">{{car.boot}}</td></tr>
+<tr style="border-top: 1px solid #DDE3EE"><th scope="row" style="text-align: left; font-family: 'IBM Plex Mono', monospace; font-weight: 400; font-size: 12px; color: #4B5670; padding: 6px 0">DRIVE</th><td style="text-align: right; padding: 6px 0">{{car.fuel}}</td></tr>
+<tr style="border-top: 1px solid #DDE3EE; border-bottom: 1px solid #DDE3EE"><th scope="row" style="text-align: left; font-family: 'IBM Plex Mono', monospace; font-weight: 400; font-size: 12px; color: #4B5670; padding: 6px 0">LENGTH</th><td style="text-align: right; padding: 6px 0">{{car.length}}</td></tr>
+</tbody>
+</table>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<span style="font-size: 26px; font-weight: 600">S$ {{car.total}}</span>
+<a href="#" style="text-decoration: none; font-family: 'IBM Plex Mono', monospace; font-size: 13px; border: 1px solid #0B1B3A; padding: 0 14px; min-height: 44px; display: inline-flex; align-items: center; color: #0B1B3A">+ COMPARE</a>
+</div>
+</article>
+</sc-for>
+</div>
+</section>
+
+<section id="compare" style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-weight: 600; font-size: clamp(26px, 3.4vw, 40px); text-transform: uppercase">Price breakdown, shown before sign-in</h2>
+<div tabindex="0" role="region" aria-label="Price breakdown table, scrolls sideways on small screens" style="overflow-x: auto; border: 1px solid #0B1B3A; background: #FFFFFF">
+<table style="border-collapse: collapse; width: 100%; min-width: 560px; font-size: 16px">
+<thead><tr style="background: #0B1B3A; color: #FFFFFF"><th scope="col" style="text-align: left; padding: 12px 16px; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px">LINE</th><th scope="col" style="text-align: right; padding: 12px 16px; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px">COROLLA</th><th scope="col" style="text-align: right; padding: 12px 16px; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px">VEZEL</th><th scope="col" style="text-align: right; padding: 12px 16px; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 12px">MODEL 3</th></tr></thead>
+<tbody>
+<tr style="border-top: 1px solid #DDE3EE"><th scope="row" style="text-align: left; padding: 12px 16px; font-weight: 500">3 days × daily rate</th><td style="text-align: right; padding: 12px 16px">267.00</td><td style="text-align: right; padding: 12px 16px">327.00</td><td style="text-align: right; padding: 12px 16px">417.00</td></tr>
+<tr style="border-top: 1px solid #DDE3EE"><th scope="row" style="text-align: left; padding: 12px 16px; font-weight: 500">GST 9%</th><td style="text-align: right; padding: 12px 16px">24.03</td><td style="text-align: right; padding: 12px 16px">29.43</td><td style="text-align: right; padding: 12px 16px">37.53</td></tr>
+<tr style="border-top: 1px solid #DDE3EE"><th scope="row" style="text-align: left; padding: 12px 16px; font-weight: 500">Fees at the counter</th><td style="text-align: right; padding: 12px 16px">0.00</td><td style="text-align: right; padding: 12px 16px">0.00</td><td style="text-align: right; padding: 12px 16px">0.00</td></tr>
+<tr style="border-top: 2px solid #0B1B3A"><th scope="row" style="text-align: left; padding: 12px 16px; font-weight: 700">Total, S$</th><td style="text-align: right; padding: 12px 16px; font-weight: 700">291.03</td><td style="text-align: right; padding: 12px 16px; font-weight: 700">356.43</td><td style="text-align: right; padding: 12px 16px; font-weight: 700">454.53</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-top: 1px solid #0B1B3A; padding-top: 16px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4B5670">
+<span>FLEETOS IS A DEMONSTRATION PROJECT. NO REAL PAYMENTS.</span>
+<nav aria-label="Footer" style="display: flex; gap: 16px"><a href="#">TERMS</a><a href="#">PRIVACY</a><a href="#">HELP</a></nav>
+</footer>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1D3FCB","options":["#1D3FCB","#B4361F","#0B1B3A"]},"$preview":{"width":1280,"height":2350}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+accent: this.props.accent ?? '#1D3FCB',
+cars: [
+{ code: 'SED-01 · [OPERATOR A]', name: 'Toyota Corolla Altis', seats: '5', boot: '[BOOT L]', fuel: 'Petrol, auto', length: '[LENGTH]', total: '291.03' },
+{ code: 'SUV-02 · [OPERATOR A]', name: 'Honda Vezel e:HEV', seats: '5', boot: '[BOOT L]', fuel: 'Hybrid, auto', length: '[LENGTH]', total: '356.43' },
+{ code: 'SED-03 · [OPERATOR B]', name: 'Tesla Model 3', seats: '5', boot: '[BOOT L]', fuel: 'Electric', length: '[LENGTH]', total: '454.53' },
+{ code: 'MPV-04 · [OPERATOR B]', name: 'Toyota Noah', seats: '7', boot: '[BOOT L]', fuel: 'Hybrid, auto', length: '[LENGTH]', total: '421.83' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

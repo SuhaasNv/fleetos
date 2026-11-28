@@ -1,0 +1,257 @@
+openapi: 3.1.0
+info:
+  title: FleetOS Booking API (draft)
+  version: 0.1.0
+  description: |
+    Customer-facing booking endpoints, as exposed through the API gateway.
+    Draft contract for Sprint 2; the service generates its OpenAPI from Zod schemas
+    and CI checks it against this file (FR-API-005).
+servers:
+  - url: https://api.dev.example.com/v1
+security:
+  - bearerAuth: []
+paths:
+  /search/vehicles:
+    get:
+      summary: Vehicles free for the whole rental period, with totals
+      description: FR-AVL-001 to 005, FR-PRC-003. Results may be up to 5 seconds stale; the hold re-checks (FR-AVL-002).
+      security: []
+      parameters:
+        - { name: locationId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: pickupAt, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: returnAt, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: transmission, in: query, schema: { type: string, enum: [AUTOMATIC, MANUAL] } }
+        - { name: fuelType, in: query, schema: { type: string, enum: [PETROL, DIESEL, HYBRID, ELECTRIC] } }
+        - { name: minSeats, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: maxTotalMinor, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: sort, in: query, schema: { type: string, enum: [total_asc, total_desc, rating, newest], default: total_asc } }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200':
+          description: Page of available vehicles
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/VehicleOffer' } }
+                  nextCursor: { type: [string, 'null'] }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /quotes:
+    post:
+      summary: Price breakdown for one vehicle and period
+      description: FR-PRC-001, RULE-17 to RULE-20. Not stored; the booking stores its own quote.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RentalRequest' }
+      responses:
+        '200':
+          description: Quote
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Quote' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /bookings:
+    post:
+      summary: Reserve a vehicle (creates a 15-minute hold)
+      description: |
+        FR-BKG-001 to 004, ADR-0005. Requires a verified email (RULE-15).
+        Errors: VEHICLE_NOT_AVAILABLE, PENDING_LIMIT_REACHED, EMAIL_NOT_VERIFIED, IDEMPOTENCY_KEY_REUSED.
+      parameters:
+        - $ref: '#/components/parameters/idempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/RentalRequest'
+                - type: object
+                  required: [declarations]
+                  properties:
+                    declarations:
+                      type: object
+                      required: [age21OrOver, validLicence]
+                      properties:
+                        age21OrOver: { const: true }
+                        validLicence: { const: true }
+      responses:
+        '201':
+          description: Booking created in PENDING_PAYMENT
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Booking' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    get:
+      summary: My bookings
+      description: FR-BKG-014
+      parameters:
+        - { name: group, in: query, schema: { type: string, enum: [upcoming, past, cancelled] } }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200':
+          description: Page of bookings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Booking' } }
+                  nextCursor: { type: [string, 'null'] }
+  /bookings/{bookingId}:
+    get:
+      summary: Booking details
+      description: FR-BKG-013. Returns 404 for bookings that belong to someone else (NFR-SEC-005).
+      parameters:
+        - $ref: '#/components/parameters/bookingId'
+      responses:
+        '200':
+          description: Booking
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Booking' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /bookings/{bookingId}/cancellation-preview:
+    get:
+      summary: What a cancellation would refund now
+      description: FR-BKG-011, RULE-22 (uses the policy stored on the booking).
+      parameters:
+        - $ref: '#/components/parameters/bookingId'
+      responses:
+        '200':
+          description: Preview
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CancellationPreview' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /bookings/{bookingId}/cancel:
+    post:
+      summary: Cancel a booking
+      description: |
+        FR-BKG-009, FR-BKG-010. The client sends the previewed refund; if the tier changed since
+        the preview (RULE-22 boundary crossed), the call returns 409 REFUND_CHANGED with the new preview.
+      parameters:
+        - $ref: '#/components/parameters/bookingId'
+        - $ref: '#/components/parameters/idempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expectedRefund]
+              properties:
+                expectedRefund: { $ref: '#/components/schemas/Money' }
+      responses:
+        '200':
+          description: Cancelled
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Booking' }
+        '409': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    bookingId: { name: bookingId, in: path, required: true, schema: { type: string, format: uuid } }
+    idempotencyKey: { name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }
+    limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+    cursor: { name: cursor, in: query, schema: { type: string } }
+  responses:
+    Problem:
+      description: RFC 9457 problem details
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    ValidationFailed:
+      description: Validation errors
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Money:
+      type: object
+      required: [amountMinor, currency]
+      properties:
+        amountMinor: { type: integer, minimum: 0, description: Cents }
+        currency: { type: string, minLength: 3, maxLength: 3, examples: [SGD] }
+    RentalRequest:
+      type: object
+      required: [vehicleId, pickupAt, returnAt]
+      properties:
+        vehicleId: { type: string, format: uuid }
+        pickupAt: { type: string, format: date-time }
+        returnAt: { type: string, format: date-time }
+    Quote:
+      type: object
+      required: [chargedDays, dailyRate, subtotal, discount, tax, total, taxRateBasisPoints]
+      properties:
+        chargedDays: { type: integer, minimum: 1 }
+        dailyRate: { $ref: '#/components/schemas/Money' }
+        subtotal: { $ref: '#/components/schemas/Money' }
+        discount: { $ref: '#/components/schemas/Money' }
+        tax: { $ref: '#/components/schemas/Money' }
+        total: { $ref: '#/components/schemas/Money' }
+        taxRateBasisPoints: { type: integer, examples: [900] }
+    VehicleOffer:
+      type: object
+      required: [vehicleId, name, category, seats, location, quote]
+      properties:
+        vehicleId: { type: string, format: uuid }
+        name: { type: string }
+        category: { type: string }
+        transmission: { type: string }
+        fuelType: { type: string }
+        seats: { type: integer }
+        luggage: { type: integer }
+        coverPhotoUrl: { type: [string, 'null'], format: uri }
+        rating: { type: [number, 'null'] }
+        ratingCount: { type: integer }
+        location: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, timezone: { type: string } } }
+        quote: { $ref: '#/components/schemas/Quote' }
+    Booking:
+      type: object
+      required: [id, reference, status, vehicleId, pickupAt, returnAt, quote]
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: string, examples: [FL-7K3Q9P] }
+        status: { type: string, enum: [PENDING_PAYMENT, CONFIRMED, ACTIVE, COMPLETED, CANCELLED, EXPIRED, PAYMENT_FAILED] }
+        vehicleId: { type: string, format: uuid }
+        pickupAt: { type: string, format: date-time }
+        returnAt: { type: string, format: date-time }
+        holdExpiresAt: { type: [string, 'null'], format: date-time }
+        quote: { $ref: '#/components/schemas/Quote' }
+        paymentStatus: { type: string, enum: [NONE, PROCESSING, SUCCEEDED, FAILED, PARTIALLY_REFUNDED, REFUNDED] }
+        refundDue: { $ref: '#/components/schemas/Money' }
+        cancelReason: { type: [string, 'null'] }
+    CancellationPreview:
+      type: object
+      required: [refund, tier, policyVersion]
+      properties:
+        refund: { $ref: '#/components/schemas/Money' }
+        tier: { type: string, enum: [UNPAID, FREE_30_MINUTES, FULL_48H, HALF_24H, NONE] }
+        policyVersion: { type: string }
+        validUntil: { type: string, format: date-time, description: When the tier next changes }
+    Problem:
+      type: object
+      required: [type, title, status, code, correlationId]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        detail: { type: string }
+        correlationId: { type: string, format: uuid }
+        errors:
+          type: array
+          items: { type: object, properties: { field: { type: string }, code: { type: string }, message: { type: string } } }

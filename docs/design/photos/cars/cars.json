@@ -1,0 +1,142 @@
+[
+  {
+    "slug": "hyundai-tucson",
+    "make": "Hyundai",
+    "model": "Tucson",
+    "bodyType": "SUV",
+    "onOwnerList": true,
+    "original": "original/hyundai-tucson.jpg",
+    "cutout": "cutout/hyundai-tucson.png",
+    "sourceFile": "9f7439b3f57bc6aa567a63bd2f823445.jpg"
+  },
+  {
+    "slug": "honda-hr-v",
+    "make": "Honda",
+    "model": "HR-V",
+    "bodyType": "Compact SUV",
+    "onOwnerList": true,
+    "original": "original/honda-hr-v.jpg",
+    "cutout": "cutout/honda-hr-v.png",
+    "sourceFile": "85a4c56f5b6bb4d2c4bc02fba8bddb6c.jpg"
+  },
+  {
+    "slug": "ford-explorer",
+    "make": "Ford",
+    "model": "Explorer",
+    "bodyType": "Large SUV",
+    "onOwnerList": true,
+    "original": "original/ford-explorer.jpg",
+    "cutout": "cutout/ford-explorer.png",
+    "sourceFile": "21480077947253f3e31df47fad168a51.jpg"
+  },
+  {
+    "slug": "honda-civic",
+    "make": "Honda",
+    "model": "Civic",
+    "bodyType": "Sedan",
+    "onOwnerList": true,
+    "original": "original/honda-civic.jpg",
+    "cutout": "cutout/honda-civic.png",
+    "sourceFile": "e103d5028a78582923eb71efa4a4e233.jpg"
+  },
+  {
+    "slug": "bmw-m4",
+    "make": "BMW",
+    "model": "M4",
+    "bodyType": "Performance coupe",
+    "onOwnerList": true,
+    "original": "original/bmw-m4.jpg",
+    "cutout": "cutout/bmw-m4.png",
+    "sourceFile": "c722b70cedb8637dbb83ca822c79a23b.jpg"
+  },
+  {
+    "slug": "kia-sportage",
+    "make": "Kia",
+    "model": "Sportage",
+    "bodyType": "SUV",
+    "onOwnerList": true,
+    "original": "original/kia-sportage.jpg",
+    "cutout": "cutout/kia-sportage.png",
+    "sourceFile": "9db9f8f344917304eda3bd5ded83d7fd.jpg"
+  },
+  {
+    "slug": "mitsubishi-lancer",
+    "make": "Mitsubishi",
+    "model": "Lancer",
+    "bodyType": "Sedan",
+    "onOwnerList": true,
+    "original": "original/mitsubishi-lancer.jpg",
+    "cutout": "cutout/mitsubishi-lancer.png",
+    "sourceFile": "5dba138d885ec6d67cdf8ef5fabbc2d8.jpg"
+  },
+  {
+    "slug": "toyota-camry",
+    "make": "Toyota",
+    "model": "Camry",
+    "bodyType": "Sedan",
+    "onOwnerList": true,
+    "original": "original/toyota-camry.jpg",
+    "cutout": "cutout/toyota-camry.png",
+    "sourceFile": "4eb84f7a900e74a2ca91aa57bd0bb87d.jpg"
+  },
+  {
+    "slug": "lexus-lx570",
+    "make": "Lexus",
+    "model": "LX570",
+    "bodyType": "Luxury SUV",
+    "onOwnerList": true,
+    "original": "original/lexus-lx570.jpg",
+    "cutout": "cutout/lexus-lx570.png",
+    "sourceFile": "f4d5a295e57f82b3cbd8d03a4d0cdaca.jpg"
+  },
+  {
+    "slug": "land-rover-range-rover-velar",
+    "make": "Land Rover",
+    "model": "Range Rover Velar",
+    "bodyType": "Luxury SUV",
+    "onOwnerList": true,
+    "original": "original/land-rover-range-rover-velar.jpg",
+    "cutout": "cutout/land-rover-range-rover-velar.png",
+    "sourceFile": "43cbec92264fff191d9f823dcc851301.jpg"
+  },
+  {
+    "slug": "audi-q3",
+    "make": "Audi",
+    "model": "Q3",
+    "bodyType": "Compact SUV",
+    "onOwnerList": true,
+    "original": "original/audi-q3.jpg",
+    "cutout": "cutout/audi-q3.png",
+    "sourceFile": "08458db4e7c1a0a6b83593cd14ceee15.jpg"
+  },
+  {
+    "slug": "skoda-octavia",
+    "make": "Skoda",
+    "model": "Octavia",
+    "bodyType": "Sedan",
+    "onOwnerList": true,
+    "original": "original/skoda-octavia.jpg",
+    "cutout": "cutout/skoda-octavia.png",
+    "sourceFile": "0c296f3058156258a26a55328824dd9c.jpg"
+  },
+  {
+    "slug": "mercedes-s-class",
+    "make": "Mercedes-Benz",
+    "model": "S-Class",
+    "bodyType": "Luxury sedan",
+    "onOwnerList": true,
+    "original": "original/mercedes-s-class.jpg",
+    "cutout": "cutout/mercedes-s-class.png",
+    "sourceFile": "bd950f891bb9c0fb1e41e9a2ace66475.jpg"
+  },
+  {
+    "slug": "volkswagen-tiguan",
+    "make": "Volkswagen",
+    "model": "Tiguan",
+    "bodyType": "SUV",
+    "onOwnerList": false,
+    "original": "original/volkswagen-tiguan.jpg",
+    "cutout": "cutout/volkswagen-tiguan.png",
+    "sourceFile": "512c9efa74ddab088e64e984de811f3d.jpg"
+  }
+]

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FleetOS Showroom homepage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+footer a{display:inline-flex;align-items:center;min-height:44px}
+body{margin:0;background:#121417}
+a{color:#F2F3F5}a:hover{color:#FFFFFF}
+input::placeholder{color:#8F96A0}
+</style>
+</helmet>
+<div style="background: #121417; color: #F2F3F5; font-family: Montserrat, system-ui, sans-serif; min-height: 3000px">
+
+<section style="position: relative; background: linear-gradient(180deg, #3A4049 0%, #252A31 38%, #1A1D22 62%, #121417 100%); overflow: hidden">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 58%; height: 1px; background: #4A515B"></div>
+<header style="position: relative; max-width: 1240px; margin: 0 auto; padding: 22px clamp(16px, 4vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#" style="text-decoration: none; font-weight: 300; font-size: 22px; letter-spacing: 0.18em">FLEETOS</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 14px">
+<a href="#fleet" style="text-decoration: none; min-height: 44px; display: inline-flex; align-items: center">Cars</a>
+<a href="#" style="text-decoration: none; min-height: 44px; display: inline-flex; align-items: center">Locations</a>
+<a href="#promise" style="text-decoration: none; min-height: 44px; display: inline-flex; align-items: center">How it works</a>
+<a href="#" style="text-decoration: none; min-height: 44px; display: inline-flex; align-items: center">For rental companies</a>
+</nav>
+<a href="#" style="text-decoration: none; font-size: 14px; border: 1px solid #8F96A0; border-radius: 6px; padding: 0 20px; min-height: 44px; display: inline-flex; align-items: center">Sign in</a>
+</header>
+<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: clamp(32px, 6vw, 72px) clamp(16px, 4vw, 40px) 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px; min-height: 520px; box-sizing: border-box">
+<div style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 22px; max-width: 560px">
+<h1 style="margin: 0; font-weight: 400; font-size: clamp(36px, 5vw, 60px); line-height: 1.12; letter-spacing: -0.01em">Rent the exact car.<br>Pay the price you see.</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.7; color: #C9CDD3; max-width: 44ch">Choose a specific vehicle from Singapore rental companies. One total, GST included, held for you while you pay.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; padding-top: 8px">
+<a href="#search" style="text-decoration: none; background: #F2F3F5; color: #121417; font-weight: 500; font-size: 14px; border-radius: 6px; padding: 0 26px; min-height: 50px; display: inline-flex; align-items: center">Find a car</a>
+<a href="#promise" style="text-decoration: none; font-weight: 500; font-size: 14px; border: 1px solid #A3A9B2; border-radius: 6px; padding: 0 26px; min-height: 50px; display: inline-flex; align-items: center">How booking works</a>
+</div>
+</div>
+<div style="flex: 1 1 460px; min-height: 300px; border: 1px dashed #5A616B; border-radius: 6px; display: grid; place-items: center; text-align: center; padding: 16px; font-size: 13px; color: #A3A9B2">[Photo: dark sedan, front three-quarter view, on a coastal road at dusk]</div>
+</div>
+<form id="search" aria-label="Search cars" style="position: relative; max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 48px; box-sizing: border-box">
+<div style="background: rgba(18, 20, 23, 0.72); border: 1px solid #3A4049; border-radius: 8px; padding: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 10px; align-items: end">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #A3A9B2; padding: 4px 8px">Pickup location<input type="text" placeholder="Changi Airport T3" style="font: inherit; font-size: 15px; color: #F2F3F5; background: #1B1E22; border: 1px solid #3A4049; border-radius: 6px; padding: 0 12px; min-height: 46px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #A3A9B2; padding: 4px 8px">Pickup<input type="text" placeholder="Fri 12 Dec, 10:00" style="font: inherit; font-size: 15px; color: #F2F3F5; background: #1B1E22; border: 1px solid #3A4049; border-radius: 6px; padding: 0 12px; min-height: 46px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #A3A9B2; padding: 4px 8px">Return<input type="text" placeholder="Mon 15 Dec, 10:00" style="font: inherit; font-size: 15px; color: #F2F3F5; background: #1B1E22; border: 1px solid #3A4049; border-radius: 6px; padding: 0 12px; min-height: 46px"></label>
+<button type="submit" style="font: inherit; font-weight: 500; font-size: 14px; background: #F2F3F5; color: #121417; border: 0; border-radius: 6px; min-height: 46px; margin: 0 8px 4px; cursor: pointer">Show available cars</button>
+</div>
+</form>
+</section>
+
+<section id="fleet" aria-label="Available cars" style="max-width: 1240px; margin: 0 auto; padding: 72px clamp(16px, 4vw, 40px) 56px; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+<h2 style="margin: 0; font-weight: 500; font-size: clamp(26px, 3vw, 34px)">Free this weekend at Changi</h2>
+<p style="margin: 0; font-size: 13px; color: #A3A9B2">Sample listings · 12 to 15 Dec · totals include 9% GST</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px">
+<sc-for list="{{cars}}" as="car" hint-placeholder-count="4">
+<article style="background: #1B1E22; border: 1px solid #2A2E34; border-radius: 8px; padding: 22px 20px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-weight: 600; font-size: 19px">{{car.name}}</h3>
+<span style="font-size: 13px; color: #C9CDD3">S$ {{car.total}} for 3 days</span>
+</div>
+<div style="height: 130px; border-radius: 6px; background: radial-gradient(ellipse 65% 45% at 50% 72%, #2C3138 0%, #1B1E22 80%); display: grid; place-items: center; font-size: 12px; color: #8F96A0">[Cutout photo]</div>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="display: flex; flex-direction: column-reverse; gap: 3px"><dt style="font-size: 12px; color: #A3A9B2">Seats</dt><dd style="margin: 0; font-size: 15px; font-weight: 600; color: #F2F3F5">{{car.seats}}</dd></div>
+<div style="display: flex; flex-direction: column-reverse; gap: 3px"><dt style="font-size: 12px; color: #A3A9B2">Large bags</dt><dd style="margin: 0; font-size: 15px; font-weight: 600; color: #F2F3F5">{{car.bags}}</dd></div>
+<div style="display: flex; flex-direction: column-reverse; gap: 3px"><dt style="font-size: 12px; color: #A3A9B2">Drive</dt><dd style="margin: 0; font-size: 15px; font-weight: 600; color: #F2F3F5">{{car.fuel}}</dd></div>
+</dl>
+<a href="#" style="text-decoration: none; text-align: center; font-size: 14px; border: 1px solid #4A515B; border-radius: 6px; min-height: 46px; display: grid; place-items: center">Details</a>
+</article>
+</sc-for>
+</div>
+<a href="#" style="align-self: center; text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px">See all cars for your dates <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"></path></svg></a>
+</section>
+
+<section id="promise" style="border-top: 1px solid #2A2E34; border-bottom: 1px solid #2A2E34">
+<div style="max-width: 1240px; margin: 0 auto; padding: 48px clamp(16px, 4vw, 40px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 32px; text-align: center">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l10 4v7c0 6.5-4.3 11.2-10 13-5.7-1.8-10-6.5-10-13V8l10-4Z" stroke="#F2F3F5" stroke-width="1.6" fill="none"></path><path d="M11.5 16l3 3 6-6" stroke="#F2F3F5" stroke-width="1.6" fill="none" stroke-linecap="round"></path></svg>
+<h3 style="margin: 0; font-weight: 600; font-size: 15px">Final price</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #C9CDD3; max-width: 26ch">Nothing is added at the counter.</p>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="17" r="11" stroke="#F2F3F5" stroke-width="1.6" fill="none"></circle><path d="M16 11v6l4 3M12 3h8" stroke="#F2F3F5" stroke-width="1.6" fill="none" stroke-linecap="round"></path></svg>
+<h3 style="margin: 0; font-weight: 600; font-size: 15px">Held while you pay</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #C9CDD3; max-width: 26ch">Fifteen minutes in which nobody else can take the car.</p>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 11h18l-4-4M26 21H8l4 4" stroke="#F2F3F5" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<h3 style="margin: 0; font-weight: 600; font-size: 15px">Equal or better</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #C9CDD3; max-width: 26ch">If your car can't be handed over: an equal or better car at your price, or a full refund.</p>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h14v24l-3-2-4 2-4-2-3 2V4Z" stroke="#F2F3F5" stroke-width="1.6" fill="none" stroke-linejoin="round"></path><path d="M13 11h6M13 16h6" stroke="#F2F3F5" stroke-width="1.6" stroke-linecap="round"></path></svg>
+<h3 style="margin: 0; font-weight: 600; font-size: 15px">Refund shown first</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #C9CDD3; max-width: 26ch">See exactly what comes back before you cancel.</p>
+</div>
+</div>
+</section>
+
+<section style="display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="flex: 1 1 420px; padding: clamp(40px, 6vw, 80px) clamp(16px, 4vw, 40px) clamp(40px, 6vw, 80px) max(clamp(16px, 4vw, 40px), calc((100% - 1240px) / 2 + 40px)); display: flex; flex-direction: column; justify-content: center; gap: 20px; box-sizing: border-box">
+<h2 style="margin: 0; font-weight: 400; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.2">The counter is already<br>expecting you</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.7; color: #C9CDD3; max-width: 46ch">Staff see your booking, your car and its plate before you arrive. Tap "I've arrived" when you land, show your licence, and drive off in the car you chose.</p>
+<a href="#" style="align-self: flex-start; text-decoration: none; font-size: 14px; border: 1px solid #A3A9B2; border-radius: 6px; padding: 0 24px; min-height: 48px; display: inline-flex; align-items: center">What to bring</a>
+</div>
+<div style="flex: 1 1 520px; min-height: 380px; background: #1B1E22; display: grid; place-items: center; text-align: center; padding: 16px; font-size: 13px; color: #A3A9B2">[Photo: car interior at night, dashboard and key card on the seat]</div>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 64px clamp(16px, 4vw, 40px); display: flex; flex-direction: column; gap: 36px">
+<h2 style="margin: 0; text-align: center; font-weight: 500; font-size: clamp(24px, 2.8vw, 32px)">The rules we keep</h2>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 0">
+<div style="display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; padding: 8px 16px; border-top: 1px solid #2A2E34"><dt style="font-size: 13px; color: #C9CDD3; text-align: center">minutes your car is held</dt><dd style="margin: 0; font-weight: 300; font-size: clamp(44px, 5vw, 60px)">15</dd></div>
+<div style="display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; padding: 8px 16px; border-top: 1px solid #2A2E34"><dt style="font-size: 13px; color: #C9CDD3; text-align: center">dollars added at the counter</dt><dd style="margin: 0; font-weight: 300; font-size: clamp(44px, 5vw, 60px)">0</dd></div>
+<div style="display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; padding: 8px 16px; border-top: 1px solid #2A2E34"><dt style="font-size: 13px; color: #C9CDD3; text-align: center">minutes to cancel for free</dt><dd style="margin: 0; font-weight: 300; font-size: clamp(44px, 5vw, 60px)">30</dd></div>
+<div style="display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; padding: 8px 16px; border-top: 1px solid #2A2E34; border-right: 1px solid #2A2E34"><dt style="font-size: 13px; color: #C9CDD3; text-align: center">hours we wait if you're late</dt><dd style="margin: 0; font-weight: 300; font-size: clamp(44px, 5vw, 60px)">3</dd></div>
+</dl>
+</section>
+
+<footer style="border-top: 1px solid #2A2E34">
+<div style="max-width: 1240px; margin: 0 auto; padding: 48px clamp(16px, 4vw, 40px) 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 32px; font-size: 13px">
+<div style="display: flex; flex-direction: column; gap: 12px"><span style="font-weight: 300; font-size: 20px; letter-spacing: 0.18em">FLEETOS</span><span style="color: #A3A9B2; line-height: 1.6">Rent the exact car.<br>Pay the price you see.</span></div>
+<nav aria-label="Cars" style="display: flex; flex-direction: column; gap: 10px"><span style="font-weight: 600">Cars</span><a href="#" style="text-decoration: none; color: #C9CDD3">Sedans</a><a href="#" style="text-decoration: none; color: #C9CDD3">SUVs</a><a href="#" style="text-decoration: none; color: #C9CDD3">MPVs</a><a href="#" style="text-decoration: none; color: #C9CDD3">Electric</a></nav>
+<nav aria-label="Renters" style="display: flex; flex-direction: column; gap: 10px"><span style="font-weight: 600">Renters</span><a href="#" style="text-decoration: none; color: #C9CDD3">How booking works</a><a href="#" style="text-decoration: none; color: #C9CDD3">Cancellation policy</a><a href="#" style="text-decoration: none; color: #C9CDD3">Help</a></nav>
+<nav aria-label="Rental companies" style="display: flex; flex-direction: column; gap: 10px"><span style="font-weight: 600">Rental companies</span><a href="#" style="text-decoration: none; color: #C9CDD3">List your fleet</a><a href="#" style="text-decoration: none; color: #C9CDD3">Fleet dashboard</a></nav>
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-weight: 600">[SUPPORT PHONE]</span><span style="color: #C9CDD3">[SUPPORT EMAIL]</span><span style="color: #C9CDD3">[SUPPORT HOURS]</span></div>
+</div>
+<div style="max-width: 1240px; margin: 0 auto; padding: 16px clamp(16px, 4vw, 40px) 32px; border-top: 1px solid #2A2E34; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; color: #A3A9B2">
+<span>FleetOS is a demonstration project. No real payments are taken.</span>
+<nav aria-label="Legal" style="display: flex; gap: 20px"><a href="#" style="text-decoration: none; color: #A3A9B2">Privacy</a><a href="#" style="text-decoration: none; color: #A3A9B2">Terms</a></nav>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":3000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+cars: [
+{ name: 'Tesla Model 3', total: '454.53', seats: '5', bags: '3', fuel: 'EV' },
+{ name: 'Honda Vezel e:HEV', total: '356.43', seats: '5', bags: '4', fuel: 'Hybrid' },
+{ name: 'Toyota Corolla Altis', total: '291.03', seats: '5', bags: '3', fuel: 'Petrol' },
+{ name: 'Toyota Noah', total: '421.83', seats: '7', bags: '5', fuel: 'Hybrid' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

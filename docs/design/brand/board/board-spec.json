@@ -1,0 +1,32 @@
+{
+  "brand": "FleetOS",
+  "tagline": "Book the exact car, at the final price",
+  "brief": "A vehicle rental marketplace in Singapore: customers book a specific car with the full price shown up front; rental companies run their fleets, bookings and payments in one place. The mark must feel calm, precise and trustworthy, and work from a 16 px browser tab to a rental counter sign.",
+  "adjectives": ["calm", "precise", "trustworthy", "premium"],
+  "criteria": "Success: reads as F at 16 px, works in one colour and reversed on navy, avoids rental-category cliches (car silhouettes, keys, speed lines, map pins).",
+  "mockups": ["website", "app-icon", "favicon-tab", "signage", "business-card", "badge"],
+  "nav": ["Find a car", "For operators", "Help"],
+  "brand_color": "#0D2147",
+  "greyscale": false,
+  "designer": "FleetOS",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Booked F",
+      "symbol": "fleetos-symbol.svg",
+      "lockup": "fleetos-horizontal.svg",
+      "idea": "An F whose middle bar is a separate block: a booked slot held inside the frame.",
+      "rationale": [
+        "The detached block is the confirmed booking: held, never double-booked",
+        "One radius family on a 16-unit grid; a heavier small-size cut for favicons",
+        "Navy #0D2147 and Manrope 700 match the H Navy Studio interface"
+      ]
+    }
+  ],
+  "recommendation": "Booked F, delivered as symbol, horizontal, stacked and wordmark lockups with a web icon set.",
+  "next_steps": [
+    "Use the web icon set in the three frontends (Sprint 2 Part B)",
+    "Run a trademark search before public launch",
+    "Apply the usage guide in the design system"
+  ]
+}

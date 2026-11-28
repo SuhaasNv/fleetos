@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FleetOS Map First homepage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Figtree:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+footer a{display:inline-flex;align-items:center;min-height:44px}
+body{margin:0;background:#EFE9DF}
+a{color:#2449D8}a:hover{color:#1A35A3}
+input::placeholder{color:#5F6864}
+</style>
+</helmet>
+<div style="background: #EFE9DF; color: #1C2321; font-family: Figtree, system-ui, sans-serif; min-height: 2350px">
+<div style="max-width: 1240px; margin: 0 auto; padding: 20px clamp(16px, 4vw, 40px) 80px; display: flex; flex-direction: column; gap: 32px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#" style="text-decoration: none; color: #1C2321; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -0.03em">fleetos</a>
+<form aria-label="Search cars" style="flex: 1 1 520px; display: flex; flex-wrap: wrap; gap: 8px; background: #FFFFFF; border-radius: 14px; padding: 6px">
+<label style="flex: 2 1 200px; display: flex; align-items: center; gap: 8px; padding: 0 10px; min-height: 44px"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 16s5-4.6 5-8.5A5 5 0 0 0 4 7.5C4 11.4 9 16 9 16Z" stroke="#1C2321" stroke-width="1.6" fill="none"></path><circle cx="9" cy="7.5" r="1.8" fill="#1C2321"></circle></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Area</span><input type="text" placeholder="Near Changi Airport" style="font: inherit; font-size: 16px; border: 0; background: transparent; width: 100%; color: #1C2321"></label>
+<label style="flex: 1 1 140px; display: flex; align-items: center; padding: 0 10px; min-height: 44px; border-left: 1px solid #E2DCD1"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Dates</span><input type="text" placeholder="12 to 15 Dec" style="font: inherit; font-size: 16px; border: 0; background: transparent; width: 100%; color: #1C2321"></label>
+<button type="submit" style="font: inherit; font-weight: 600; font-size: 15px; background: {{accent}}; color: #FFFFFF; border: 0; border-radius: 10px; padding: 0 18px; min-height: 44px; cursor: pointer">Search</button>
+</form>
+<a href="#" style="text-decoration: none; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center">Sign in</a>
+</header>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: clamp(36px, 5.4vw, 68px); line-height: 1; letter-spacing: -0.035em; text-wrap: balance">Cars near Changi, free this weekend.</h1>
+<p style="margin: 0; font-size: 18px; color: #3E4744">4 cars at 2 pickup points · Fri 12 Dec 10:00 to Mon 15 Dec 10:00 · <span style="color: #5F6864">sample data</span></p>
+</section>
+
+<section style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div aria-label="Results" style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px" role="group" aria-label="Filters">
+<button type="button" style="font: inherit; font-size: 14px; font-weight: 600; background: #1C2321; color: #FFFFFF; border: 0; border-radius: 10px; padding: 0 14px; min-height: 44px">All</button>
+<button type="button" style="font: inherit; font-size: 14px; background: #FFFFFF; color: #1C2321; border: 1px solid #D8D1C4; border-radius: 10px; padding: 0 14px; min-height: 44px">Automatic</button>
+<button type="button" style="font: inherit; font-size: 14px; background: #FFFFFF; color: #1C2321; border: 1px solid #D8D1C4; border-radius: 10px; padding: 0 14px; min-height: 44px">5+ seats</button>
+<button type="button" style="font: inherit; font-size: 14px; background: #FFFFFF; color: #1C2321; border: 1px solid #D8D1C4; border-radius: 10px; padding: 0 14px; min-height: 44px">Under S$ 400</button>
+</div>
+<sc-for list="{{cars}}" as="car" hint-placeholder-count="4">
+<article style="background: #FFFFFF; border-radius: 16px; padding: 12px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center">
+<div style="flex: 0 0 120px; height: 88px; border-radius: 10px; background: #E7E1D6; display: grid; place-items: center; font-size: 12px; color: #4A534F">[Photo]</div>
+<div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #1C2321; color: #FFFFFF; font-size: 12px; font-weight: 600">{{car.pin}}</span><h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 600; font-size: 19px; letter-spacing: -0.01em">{{car.name}}</h2></div>
+<span style="font-size: 14px; color: #3E4744">{{car.place}} · {{car.walk}}</span>
+<span style="font-size: 14px; color: #3E4744">{{car.category}} · {{car.seats}} seats · {{car.fuel}}</span>
+</div>
+<div style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-left: auto">
+<span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 22px">S$ {{car.total}}</span>
+<a href="#" style="text-decoration: none; font-size: 14px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center">Hold this car</a>
+</div>
+</article>
+</sc-for>
+</div>
+<figure style="flex: 1 1 420px; margin: 0; background: #DCE7EC; border-radius: 20px; overflow: hidden; position: relative">
+<svg viewBox="0 0 480 520" role="img" aria-label="Map of east Singapore with two pickup points: Changi Airport T3 and Tampines" style="display: block; width: 100%; height: auto">
+<rect width="480" height="520" fill="#E8E2D6"></rect>
+<path d="M300 0 L480 0 L480 520 L360 520 Q330 420 380 330 Q420 250 340 180 Q290 130 300 0 Z" fill="#CFE0E8"></path>
+<path d="M40 60 Q120 90 150 160 L190 140 Q170 80 90 40 Z" fill="#D5E3C8"></path>
+<path d="M120 330 Q170 300 220 340 L200 400 Q150 410 120 380 Z" fill="#D5E3C8"></path>
+<g stroke="#FFFFFF" stroke-linecap="round" fill="none">
+<path d="M0 250 Q160 230 300 260 L360 280" stroke-width="12"></path>
+<path d="M140 0 L170 520" stroke-width="9"></path>
+<path d="M0 420 Q200 380 320 400" stroke-width="7"></path>
+<path d="M60 0 Q90 200 30 520" stroke-width="5"></path>
+<path d="M240 120 L330 300" stroke-width="5"></path>
+</g>
+<g font-family="Figtree, sans-serif" font-size="13" fill="#3E4744"><text x="186" y="230">PIE</text><text x="372" y="120">Changi Bay</text><text x="40" y="300">Tampines</text></g>
+<g>
+<circle cx="318" cy="268" r="26" fill="{{accent}}" opacity="0.18"></circle>
+<circle cx="318" cy="268" r="14" fill="{{accent}}"></circle>
+<text x="318" y="273" text-anchor="middle" font-family="Figtree, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">3</text>
+<circle cx="92" cy="268" r="14" fill="#1C2321"></circle>
+<text x="92" y="273" text-anchor="middle" font-family="Figtree, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">1</text>
+</g>
+</svg>
+<figcaption style="position: absolute; left: 12px; bottom: 12px; right: 12px; background: #FFFFFF; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span><strong>Changi Airport T3</strong>, 3 cars</span><span style="color: #3E4744">[Pickup hours]</span></figcaption>
+</figure>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; padding-top: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em">Pick the exact car</h2><p style="margin: 0; color: #3E4744; line-height: 1.55">Each listing is one specific car at one pickup point. That car is the one you get.</p></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em">Every price is the total</h2><p style="margin: 0; color: #3E4744; line-height: 1.55">Every price on this page is the full amount for your dates, GST included.</p></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em">Running late?</h2><p style="margin: 0; color: #3E4744; line-height: 1.55">Your car waits 3 hours past pickup time. Tap "I've arrived" and the counter knows.</p></div>
+</section>
+
+<footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: #3E4744; border-top: 1px solid #D8D1C4; padding-top: 16px">
+<span>FleetOS is a demonstration project. No real payments are taken.</span>
+<nav aria-label="Footer" style="display: flex; gap: 16px"><a href="#">Terms</a><a href="#">Privacy</a><a href="#">Help</a></nav>
+</footer>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2449D8","options":["#2449D8","#C2410C","#0F766E"]},"$preview":{"width":1280,"height":2350}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+accent: this.props.accent ?? '#2449D8',
+cars: [
+{ pin: '3', name: 'Honda Vezel e:HEV', place: 'Changi Airport T3', walk: '[Pickup point]', category: 'SUV', seats: 5, fuel: 'hybrid', total: '356.43' },
+{ pin: '3', name: 'Toyota Corolla Altis', place: 'Changi Airport T3', walk: '[Pickup point]', category: 'Sedan', seats: 5, fuel: 'petrol', total: '291.03' },
+{ pin: '3', name: 'Tesla Model 3', place: 'Changi Airport T3', walk: '[Pickup point]', category: 'Sedan', seats: 5, fuel: 'electric', total: '454.53' },
+{ pin: '1', name: 'Toyota Noah', place: 'Tampines', walk: '[Pickup point]', category: 'MPV', seats: 7, fuel: 'hybrid', total: '421.83' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

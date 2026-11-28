@@ -1,0 +1,129 @@
+openapi: 3.1.0
+info:
+  title: FleetOS Payment API (draft)
+  version: 0.1.0
+  description: |
+    Customer payment endpoints and the provider webhook. Card details never reach FleetOS:
+    the client tokenises the card in the provider's hosted field and sends only the token
+    (FR-PAY-009, NFR-SEC-010).
+servers:
+  - url: https://api.dev.example.com
+security:
+  - bearerAuth: []
+paths:
+  /v1/bookings/{bookingId}/payments:
+    post:
+      summary: Start a payment attempt for a held booking
+      description: |
+        FR-PAY-001, FR-PAY-002, RULE-13, RULE-14. Charges exactly the quote total stored on the booking.
+        Errors: HOLD_EXPIRED, PAYMENT_IN_PROGRESS (an attempt is still PROCESSING),
+        ATTEMPT_LIMIT_REACHED, INVALID_STATE, IDEMPOTENCY_KEY_REUSED.
+      parameters:
+        - $ref: '#/components/parameters/bookingId'
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [paymentMethodToken]
+              properties:
+                paymentMethodToken: { type: string, description: Token from the provider's hosted field }
+      responses:
+        '202':
+          description: Attempt accepted; the result arrives by webhook. The client polls the booking until it is CONFIRMED (PD-12)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentAttempt' }
+        '409': { description: See codes above, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    get:
+      summary: Payment, attempts and refunds for my booking
+      description: FR-PAY-010, FR-PAY-016
+      parameters:
+        - $ref: '#/components/parameters/bookingId'
+      responses:
+        '200':
+          description: Payment summary
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentSummary' }
+        '404': { description: Not found or not yours, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+  /webhooks/payment-provider:
+    post:
+      summary: Provider result notification
+      description: |
+        FR-PAY-004, NFR-SEC-014. The gateway passes the raw body unchanged. The service verifies
+        the HMAC-SHA256 signature over "<timestamp>.<raw body>" and rejects timestamps older than
+        5 minutes. Each provider event ID is processed once; duplicates return 200 without effect.
+      security: []
+      parameters:
+        - { name: X-Provider-Signature, in: header, required: true, schema: { type: string } }
+        - { name: X-Provider-Timestamp, in: header, required: true, schema: { type: integer, description: Unix seconds } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [eventId, type, attemptReference]
+              properties:
+                eventId: { type: string }
+                type: { type: string, enum: [charge.succeeded, charge.failed, refund.succeeded, refund.failed] }
+                attemptReference: { type: string, description: FleetOS idempotency key sent with the charge }
+                providerReference: { type: string }
+                failureCode: { type: string }
+                cardBrand: { type: string }
+                cardLast4: { type: string, pattern: '^[0-9]{4}$' }
+      responses:
+        '200': { description: Accepted (including duplicates) }
+        '400': { description: Bad signature or stale timestamp; nothing changed }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    bookingId: { name: bookingId, in: path, required: true, schema: { type: string, format: uuid } }
+  schemas:
+    Money:
+      type: object
+      required: [amountMinor, currency]
+      properties:
+        amountMinor: { type: integer, minimum: 0 }
+        currency: { type: string, minLength: 3, maxLength: 3 }
+    PaymentAttempt:
+      type: object
+      required: [attemptId, attemptNo, status]
+      properties:
+        attemptId: { type: string, format: uuid }
+        attemptNo: { type: integer, minimum: 1, maximum: 3 }
+        status: { type: string, enum: [PROCESSING, SUCCEEDED, FAILED] }
+        failureCode: { type: [string, 'null'] }
+    Refund:
+      type: object
+      properties:
+        refundId: { type: string, format: uuid }
+        amount: { $ref: '#/components/schemas/Money' }
+        status: { type: string, enum: [REQUESTED, PROCESSING, SUCCEEDED, FAILED] }
+        issuedAt: { type: [string, 'null'], format: date-time }
+        typicalBankDays: { type: string, examples: ['5 to 10 business days'] }
+    PaymentSummary:
+      type: object
+      required: [status, captured, refunded]
+      properties:
+        status: { type: string, enum: [CREATED, PROCESSING, SUCCEEDED, FAILED, PARTIALLY_REFUNDED, REFUNDED] }
+        captured: { $ref: '#/components/schemas/Money' }
+        refunded: { $ref: '#/components/schemas/Money' }
+        cardBrand: { type: [string, 'null'] }
+        cardLast4: { type: [string, 'null'] }
+        attempts: { type: array, items: { $ref: '#/components/schemas/PaymentAttempt' } }
+        refunds: { type: array, items: { $ref: '#/components/schemas/Refund' } }
+    Problem:
+      type: object
+      required: [type, title, status, code, correlationId]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        detail: { type: string }
+        correlationId: { type: string, format: uuid }

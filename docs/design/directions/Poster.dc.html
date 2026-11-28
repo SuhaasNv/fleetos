@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FleetOS Poster homepage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+footer a{display:inline-flex;align-items:center;min-height:44px}
+body{margin:0;background:#111111}
+a{color:#111111}a:hover{color:#3A3A3A}
+input::placeholder{color:#4A4A4A}
+</style>
+</helmet>
+<div style="background: #111111; color: #111111; font-family: 'Work Sans', system-ui, sans-serif; min-height: 2350px">
+
+<section style="background: {{accent}}; padding: 20px clamp(16px, 4vw, 40px) clamp(32px, 5vw, 64px)">
+<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: clamp(24px, 4vw, 48px)">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#" style="text-decoration: none; font-family: Anton, Impact, sans-serif; font-size: 28px; letter-spacing: 0.02em">FLEETOS</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="#cars" style="text-decoration: none; font-weight: 600; font-size: 15px; border: 2px solid #111111; padding: 0 14px; min-height: 44px; display: inline-flex; align-items: center">Cars</a>
+<a href="#" style="text-decoration: none; font-weight: 600; font-size: 15px; border: 2px solid #111111; padding: 0 14px; min-height: 44px; display: inline-flex; align-items: center; background: #111111; color: {{accent}}">Sign in</a>
+</nav>
+</header>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px; align-items: end">
+<h1 style="margin: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: Newsreader, Georgia, serif; font-style: italic; font-weight: 500; font-size: clamp(26px, 3.4vw, 44px); line-height: 1.1">Three days in a Corolla, GST included:</span>
+<span style="font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: clamp(96px, 17vw, 240px); line-height: 0.86; letter-spacing: -0.01em">S$291<span style="font-size: 0.4em">.03</span></span>
+</h1>
+<div style="display: flex; flex-direction: column; gap: 16px; padding-bottom: 12px">
+<p style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; line-height: 1.4; max-width: 30ch">That is the number you pay. Not a daily rate with fees waiting at the counter.</p>
+<p style="margin: 0; font-size: 14px; font-weight: 500">S$89 × 3 days + 9% GST = S$291.03. Sample listing.</p>
+</div>
+</div>
+<form aria-label="Search cars" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 0; border: 3px solid #111111; background: #FFFFFF">
+<label style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-bottom: 3px solid #111111; font-size: 12px; font-weight: 600; letter-spacing: 0.06em">WHERE<input type="text" placeholder="Changi Airport T3" style="font: inherit; font-size: 18px; font-weight: 500; letter-spacing: 0; border: 0; padding: 6px 0; min-height: 36px; color: #111111; background: transparent"></label>
+<label style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-bottom: 3px solid #111111; font-size: 12px; font-weight: 600; letter-spacing: 0.06em">FROM<input type="text" placeholder="Fri 12 Dec, 10:00" style="font: inherit; font-size: 18px; font-weight: 500; letter-spacing: 0; border: 0; padding: 6px 0; min-height: 36px; color: #111111; background: transparent"></label>
+<label style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-bottom: 3px solid #111111; font-size: 12px; font-weight: 600; letter-spacing: 0.06em">UNTIL<input type="text" placeholder="Mon 15 Dec, 10:00" style="font: inherit; font-size: 18px; font-weight: 500; letter-spacing: 0; border: 0; padding: 6px 0; min-height: 36px; color: #111111; background: transparent"></label>
+<button type="submit" style="font-family: Anton, Impact, sans-serif; font-size: 24px; letter-spacing: 0.04em; background: #111111; color: {{accent}}; border: 0; min-height: 68px; cursor: pointer">SHOW TOTALS</button>
+</form>
+</div>
+</section>
+
+<section id="cars" aria-label="Available cars" style="background: #F4F1EA; padding: clamp(40px, 6vw, 80px) clamp(16px, 4vw, 40px)">
+<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 0">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; padding-bottom: 20px">
+<h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: clamp(44px, 7vw, 96px); line-height: 0.9">THE WHOLE PRICE</h2>
+<span style="font-size: 14px; font-weight: 500">Sample listings · 12 to 15 Dec · Changi T3</span>
+</div>
+<sc-for list="{{cars}}" as="car" hint-placeholder-count="4">
+<article style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; border-top: 3px solid #111111; padding: 20px 0">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 4px">
+<h3 style="margin: 0; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -0.01em">{{car.name}}</h3>
+<span style="font-size: 15px; color: #333333">{{car.category}} · {{car.seats}} seats · {{car.fuel}}</span>
+</div>
+<span style="font-family: Anton, Impact, sans-serif; font-size: clamp(48px, 6vw, 80px); line-height: 1">S${{car.short}}</span>
+<a href="#" style="text-decoration: none; font-weight: 600; font-size: 16px; border: 3px solid #111111; padding: 0 20px; min-height: 52px; display: inline-flex; align-items: center; background: #FFFFFF">Book this car</a>
+</article>
+</sc-for>
+</div>
+</section>
+
+<section style="background: #111111; color: #F4F1EA; padding: clamp(40px, 6vw, 80px) clamp(16px, 4vw, 40px)">
+<div style="max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 40px">
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-style: italic; font-weight: 500; font-size: clamp(28px, 3.6vw, 44px); line-height: 1.15">A booking should mean the car is yours.</h2>
+<div style="display: flex; flex-direction: column; gap: 20px; font-size: 17px; line-height: 1.55">
+<p style="margin: 0">FleetOS books one specific car. If the rental company cannot hand it over, they owe you an equal or better car at the same price, or your money back.</p>
+<p style="margin: 0">Cancel inside 30 minutes for a full refund. After that, the refund is on screen before you confirm.</p>
+<a href="#cars" style="align-self: flex-start; text-decoration: none; font-family: Anton, Impact, sans-serif; font-size: 22px; letter-spacing: 0.04em; background: {{accent}}; color: #111111; padding: 0 22px; min-height: 56px; display: inline-flex; align-items: center">SEE CARS FOR YOUR DATES</a>
+</div>
+</div>
+</section>
+
+<footer style="background: #111111; color: #C9C4B8; padding: 0 clamp(16px, 4vw, 40px) 48px">
+<div style="max-width: 1240px; margin: 0 auto; border-top: 1px solid #333333; padding-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px">
+<span>FleetOS is a demonstration project. No real payments are taken.</span>
+<nav aria-label="Footer" style="display: flex; gap: 16px"><a href="#" style="color: #F4F1EA">Terms</a><a href="#" style="color: #F4F1EA">Privacy</a><a href="#" style="color: #F4F1EA">Help</a></nav>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FFD43B","options":["#FFD43B","#FF8A4C","#9BE7C4"]},"$preview":{"width":1280,"height":2350}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+accent: this.props.accent ?? '#FFD43B',
+cars: [
+{ name: 'Toyota Corolla Altis', category: 'Sedan', seats: 5, fuel: 'Petrol', short: '291.03' },
+{ name: 'Honda Vezel e:HEV', category: 'SUV', seats: 5, fuel: 'Hybrid', short: '356.43' },
+{ name: 'Toyota Noah', category: 'MPV', seats: 7, fuel: 'Hybrid', short: '421.83' },
+{ name: 'Tesla Model 3', category: 'Sedan', seats: 5, fuel: 'Electric', short: '454.53' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

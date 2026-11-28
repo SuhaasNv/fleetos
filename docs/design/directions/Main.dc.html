@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FleetOS Ledger homepage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+footer a{display:inline-flex;align-items:center;min-height:44px}
+body{margin:0;background:#EEF2F6}
+a{color:#10264A}a:hover{color:#0A1830}
+input::placeholder{color:#5B6878}
+</style>
+</helmet>
+<div style="background: #EEF2F6; color: #0F1C2E; font-family: Geist, system-ui, sans-serif; min-height: 2350px">
+<div style="max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 80px; display: flex; flex-direction: column; gap: 40px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; background: #FFFFFF; border-radius: 18px; padding: 12px 12px 12px 20px">
+<a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0F1C2E; font-weight: 600; font-size: 18px; letter-spacing: -0.01em">
+<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="7" fill="#10264A"></rect><path d="M8 17V9h9M8 13h6" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round"></path></svg>
+FleetOS
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="#cars" style="padding: 10px 14px; border-radius: 10px; text-decoration: none; font-size: 15px; background: #10264A; color: #FFFFFF">Find a car</a>
+<a href="#how" style="padding: 10px 14px; border-radius: 10px; text-decoration: none; font-size: 15px">How it works</a>
+<a href="#" style="padding: 10px 14px; border-radius: 10px; text-decoration: none; font-size: 15px">For rental companies</a>
+</nav>
+<a href="#" style="padding: 10px 16px; border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: 500; border: 1px solid #C9D3DF">Sign in</a>
+</header>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 24px; align-items: stretch">
+<div style="background: #FFFFFF; border-radius: 24px; padding: clamp(24px, 4vw, 48px); display: flex; flex-direction: column; gap: 28px; justify-content: space-between">
+<p style="margin: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; color: #4A5868; letter-spacing: 0.04em">CAR RENTAL IN SINGAPORE</p>
+<h1 style="margin: 0; font-weight: 300; font-size: clamp(40px, 6vw, 76px); line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance">The car you book is the car you get.</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #3A4757; max-width: 46ch">Pick the exact vehicle, see the final price before you sign in, and pay once. We hold it for 15 minutes while you check out.</p>
+<a href="#cars" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 14px; background: #10264A; color: #FFFFFF; text-decoration: none; border-radius: 14px; padding: 6px 6px 6px 22px; font-weight: 500; font-size: 16px; min-height: 44px">
+Browse cars for your dates
+<span style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #FFFFFF; color: #10264A"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9h10M10 5l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+</a>
+</div>
+<div style="border-radius: 24px; min-height: 420px; background: repeating-linear-gradient(135deg, #DCE4EE 0 2px, #E6ECF3 2px 14px); display: flex; flex-direction: column; justify-content: space-between; padding: 20px">
+<span style="align-self: flex-start; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; color: #3A4757; background: #FFFFFF; padding: 6px 10px; border-radius: 8px">[Hero photo: car at pickup, top-down]</span>
+<div style="align-self: flex-end; background: #10264A; color: #FFFFFF; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 220px">
+<span style="font-size: 13px; color: #C7D3E3">Held while you pay</span>
+<span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 30px; letter-spacing: 0.02em">15:00</span>
+<span style="font-size: 13px; color: #C7D3E3">Honda Vezel, Changi T3</span>
+</div>
+</div>
+</section>
+
+<form id="cars" aria-label="Search cars" style="background: #FFFFFF; border-radius: 24px; padding: clamp(20px, 3vw, 32px); display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px">
+<h2 style="margin: 0; font-weight: 400; font-size: clamp(28px, 3.5vw, 40px); letter-spacing: -0.02em">Where and when</h2>
+<p style="margin: 0; font-size: 14px; color: #4A5868">Prices include 9% GST. No counter fees.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #4A5868">Pickup location<input type="text" placeholder="Changi Airport T3" style="font: inherit; font-size: 16px; color: #0F1C2E; padding: 12px 14px; border-radius: 12px; border: 1px solid #C9D3DF; background: #F6F8FB; min-height: 48px; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #4A5868">Pickup<input type="text" placeholder="Fri 12 Dec, 10:00" style="font: inherit; font-size: 16px; color: #0F1C2E; padding: 12px 14px; border-radius: 12px; border: 1px solid #C9D3DF; background: #F6F8FB; min-height: 48px; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #4A5868">Return<input type="text" placeholder="Mon 15 Dec, 10:00" style="font: inherit; font-size: 16px; color: #0F1C2E; padding: 12px 14px; border-radius: 12px; border: 1px solid #C9D3DF; background: #F6F8FB; min-height: 48px; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #4A5868">Category<select style="font: inherit; font-size: 16px; color: #0F1C2E; padding: 12px 14px; border-radius: 12px; border: 1px solid #C9D3DF; background: #F6F8FB; min-height: 48px"><option>Any</option><option>Sedan</option><option>SUV</option><option>MPV</option></select></label>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<p style="margin: 0; font-size: 15px; color: #3A4757">Searching <strong>Changi Airport T3</strong>, 3 days</p>
+<button type="submit" style="font: inherit; font-weight: 500; font-size: 16px; background: #10264A; color: #FFFFFF; border: 0; border-radius: 12px; padding: 0 22px; min-height: 48px; cursor: pointer">Show available cars</button>
+</div>
+</form>
+
+<section aria-label="Available cars" style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 style="margin: 0; font-weight: 400; font-size: clamp(28px, 3.5vw, 40px); letter-spacing: -0.02em">Free for your dates</h2>
+<span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; color: #4A5868">SAMPLE LISTINGS</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 16px">
+<sc-for list="{{cars}}" as="car" hint-placeholder-count="4">
+<article style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline">
+<h3 style="margin: 0; font-weight: 500; font-size: 18px">{{car.name}}</h3>
+<span style="font-size: 13px; color: #4A5868">{{car.year}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span style="font-size: 12px; padding: 4px 8px; border-radius: 6px; background: #E7EDF5; color: #10264A">{{car.category}}</span>
+<span style="font-size: 12px; padding: 4px 8px; border-radius: 6px; background: #E7EDF5; color: #10264A">{{car.fuel}}</span>
+</div>
+<div style="height: 150px; border-radius: 14px; background: repeating-linear-gradient(135deg, #E3E9F1 0 2px, #EEF2F7 2px 12px); display: grid; place-items: center; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; color: #4A5868">[Side photo]</div>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center">
+<div style="display: flex; flex-direction: column; gap: 2px"><dt style="font-size: 12px; color: #4A5868">Seats</dt><dd style="margin: 0; font-weight: 500">{{car.seats}}</dd></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><dt style="font-size: 12px; color: #4A5868">Bags</dt><dd style="margin: 0; font-weight: 500">{{car.bags}}</dd></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><dt style="font-size: 12px; color: #4A5868">Gearbox</dt><dd style="margin: 0; font-weight: 500">Auto</dd></div>
+</dl>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; border-top: 1px solid #E3E9F1; padding-top: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 500; letter-spacing: -0.01em">S$ {{car.total}}</span><span style="font-size: 12px; color: #4A5868">3 days, S$ {{car.daily}}/day</span></div>
+<a href="#" style="text-decoration: none; font-size: 14px; font-weight: 500; padding: 0 14px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 10px; border: 1px solid #C9D3DF">Details</a>
+</div>
+</article>
+</sc-for>
+</div>
+</section>
+
+<section id="how" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; color: #4A5868">01</span>
+<h3 style="margin: 0; font-weight: 500; font-size: 20px">The price you see is final</h3>
+<p style="margin: 0; color: #3A4757; line-height: 1.55">Days, rate and GST are shown before you sign in. Nothing is added at the counter.</p>
+</div>
+<div style="background: #FFFFFF; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; color: #4A5868">02</span>
+<h3 style="margin: 0; font-weight: 500; font-size: 20px">One car, one booking</h3>
+<p style="margin: 0; color: #3A4757; line-height: 1.55">You book a specific vehicle. If it breaks down, you get an equal or better car or your money back.</p>
+</div>
+<div style="background: #FFFFFF; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; color: #4A5868">03</span>
+<h3 style="margin: 0; font-weight: 500; font-size: 20px">Cancel and see the refund first</h3>
+<p style="margin: 0; color: #3A4757; line-height: 1.55">Before you confirm a cancellation, the exact refund is on screen. Cancel within 30 minutes of booking for a full refund.</p>
+</div>
+</section>
+
+<footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: #4A5868; padding-top: 8px">
+<span>FleetOS is a demonstration project. No real payments are taken.</span>
+<nav aria-label="Footer" style="display: flex; flex-wrap: wrap; gap: 16px"><a href="#">Terms</a><a href="#">Privacy</a><a href="#">Help</a></nav>
+</footer>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2350}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+cars: [
+{ name: 'Toyota Corolla Altis', year: '2024', category: 'Sedan', fuel: 'Petrol', seats: 5, bags: 3, daily: '89', total: '291.03' },
+{ name: 'Honda Vezel e:HEV', year: '2023', category: 'SUV', fuel: 'Hybrid', seats: 5, bags: 4, daily: '109', total: '356.43' },
+{ name: 'Tesla Model 3', year: '2024', category: 'Sedan', fuel: 'Electric', seats: 5, bags: 3, daily: '139', total: '454.53' },
+{ name: 'Toyota Noah', year: '2022', category: 'MPV', fuel: 'Hybrid', seats: 7, bags: 5, daily: '129', total: '421.83' }
+]
+};
+}
+}
+</script>
+</body>
+</html>
