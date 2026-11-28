@@ -27,3 +27,6 @@ crash.log
 .vscode/*
 !.vscode/extensions.json
 *.log
+
+# Claude Code worktrees
+.claude/worktrees/

@@ -3,17 +3,17 @@ name: infra
 on:
   pull_request:
     paths:
-      - "infrastructure/terraform/**"
-      - "infrastructure/helm/**"
-      - "deploy/**"
-      - ".github/workflows/infra.yml"
+      - 'infrastructure/terraform/**'
+      - 'infrastructure/helm/**'
+      - 'deploy/**'
+      - '.github/workflows/infra.yml'
   push:
     branches: [main]
     paths:
-      - "infrastructure/terraform/**"
-      - "infrastructure/helm/**"
-      - "deploy/**"
-      - ".github/workflows/infra.yml"
+      - 'infrastructure/terraform/**'
+      - 'infrastructure/helm/**'
+      - 'deploy/**'
+      - '.github/workflows/infra.yml'
 
 permissions:
   contents: read

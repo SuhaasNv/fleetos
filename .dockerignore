@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/coverage
+**/.turbo
+.git
+.claude
+docs
+deploy
+infrastructure
+.env
+.env.*
