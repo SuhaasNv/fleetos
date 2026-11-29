@@ -326,19 +326,15 @@ describe('identity: register, verify email, sign in, throttle (integration)', ()
       expect(await h.prisma.session.count()).toBe(0);
     });
 
-    it('opens a fleet session with an operator role and an 8 hour admin cookie', async () => {
+    it('a platform admin gets MFA_SETUP_REQUIRED instead of a session (the 8 hour admin cookie comes from mfa/verify)', async () => {
       const user = await h.prisma.user.findFirstOrThrow();
       await h.prisma.roleAssignment.create({
         data: { userId: user.id, role: 'PLATFORM_ADMIN' },
       });
-      const res = await login({ client: 'admin' }).expect(200);
-      const [cookie] = res.headers['set-cookie'] as unknown as string[];
-      expect(cookie).toMatch(/^fos_rt_admin=/);
-      expect(cookie).toContain('Max-Age=28800');
-      const claims = JSON.parse(
-        Buffer.from(res.body.accessToken.split('.')[1], 'base64url').toString(),
-      );
-      expect(claims.aud).toBe('fleetos-admin');
+      const res = await login({ client: 'admin' }).expect(401);
+      expect(res.body.code).toBe('MFA_SETUP_REQUIRED');
+      expect(res.headers['set-cookie']).toBeUndefined();
+      expect(await h.prisma.session.count()).toBe(0);
     });
 
     it('403 for a suspended user', async () => {

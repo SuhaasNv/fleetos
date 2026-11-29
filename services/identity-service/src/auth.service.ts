@@ -5,6 +5,7 @@ import { AuditService } from './audit.service';
 import { EmailService } from './email.service';
 import { Prisma } from '../generated/prisma';
 import { PrismaService, RedisService } from './infra';
+import { issueMfaToken } from './mfa-token';
 import { PasswordService } from './password.service';
 import { RetryAfterError } from './retry-after';
 import type { LoginInput, LoginResponse, RegisterInput } from './schemas';
@@ -12,6 +13,7 @@ import {
   type RequestMeta,
   SessionService,
   cookieMaxAgeSeconds,
+  idleExpiry,
   ipPrefix,
 } from './session.service';
 import { BLOCK_SECONDS, ThrottleService } from './throttle.service';
@@ -53,7 +55,17 @@ const tokenInvalid = () =>
     'Ask for a new link and try again.',
   );
 
-export type UserWithRoles = Prisma.UserGetPayload<{ include: { roles: true } }>;
+/** What a session needs to know about a user: roles, and admin groups for the token claims. */
+export const USER_INCLUDE = { roles: true, adminGroups: true } as const;
+export type UserWithRoles = Prisma.UserGetPayload<{
+  include: typeof USER_INCLUDE;
+}>;
+
+/** Login for an admin stops here: no session until the second factor is proven. */
+export interface MfaChallenge {
+  code: 'MFA_REQUIRED' | 'MFA_SETUP_REQUIRED';
+  mfaToken: string;
+}
 
 @Injectable()
 export class AuthService {
@@ -186,11 +198,14 @@ export class AuthService {
     });
   }
 
-  async login(input: LoginInput, meta: RequestMeta): Promise<Authenticated> {
+  async login(
+    input: LoginInput,
+    meta: RequestMeta,
+  ): Promise<Authenticated | MfaChallenge> {
     await this.throttle.assertAllowed(input.email, meta.ip);
     const user = await this.prisma.user.findUnique({
       where: { email: input.email },
-      include: { roles: true },
+      include: USER_INCLUDE,
     });
     let valid = false;
     if (user?.passwordHash) {
@@ -200,17 +215,7 @@ export class AuthService {
       await this.passwords.verifyDummy(input.password);
     }
     if (!user || !valid) {
-      const blocked = await this.throttle.recordFailure(input.email, meta.ip);
-      if (blocked && user) {
-        await this.audit.record({
-          action: 'user.sign_in_blocked',
-          userId: user.id,
-          ipPrefix: ipPrefix(meta.ip),
-        });
-        this.email.send('sign-in-blocked', user.id, {
-          unblockAt: new Date(Date.now() + BLOCK_SECONDS * 1000).toISOString(),
-        });
-      }
+      await this.recordSignInFailure(input.email, user?.id ?? null, meta.ip);
       throw problem(
         'INVALID_CREDENTIALS',
         401,
@@ -224,11 +229,43 @@ export class AuthService {
     if (allowed && !user.roles.some((r) => allowed.includes(r.role))) {
       throw problem('FORBIDDEN', 403, 'This account cannot use this app');
     }
-    await this.throttle.reset(input.email, meta.ip);
     if (user.passwordHash && this.passwords.needsRehash(user.passwordHash)) {
       await this.upgradeHash(user.id, input.password);
     }
+    if (input.client === 'admin') {
+      // The failure count stays until the second factor passes, so a known password cannot reset it.
+      const enrolled = await this.prisma.mfaCredential.count({
+        where: { userId: user.id, confirmedAt: { not: null } },
+      });
+      return {
+        code: enrolled > 0 ? 'MFA_REQUIRED' : 'MFA_SETUP_REQUIRED',
+        mfaToken: await issueMfaToken(
+          this.redis,
+          user.id,
+          enrolled > 0 ? 'verify' : 'setup',
+        ),
+      };
+    }
+    await this.throttle.reset(input.email, meta.ip);
     return this.startSession(user, input.client, meta);
+  }
+
+  /** Counts a wrong password or code toward the per-account throttle; the failure that starts a block audits it and emails the user. */
+  async recordSignInFailure(
+    email: string,
+    userId: string | null,
+    ip: string,
+  ): Promise<void> {
+    const blocked = await this.throttle.recordFailure(email, ip);
+    if (!blocked || !userId) return;
+    await this.audit.record({
+      action: 'user.sign_in_blocked',
+      userId,
+      ipPrefix: ipPrefix(ip),
+    });
+    this.email.send('sign-in-blocked', userId, {
+      unblockAt: new Date(Date.now() + BLOCK_SECONDS * 1000).toISOString(),
+    });
   }
 
   /** Opens a session for an already-authenticated, active user (password or Google sign-in). */
@@ -251,21 +288,27 @@ export class AuthService {
     const hash = hashToken(cookieToken);
     const row = await this.prisma.refreshToken.findUnique({
       where: { tokenHash: hash },
-      include: { session: { include: { user: { include: { roles: true } } } } },
+      include: { session: { include: { user: { include: USER_INCLUDE } } } },
     });
     if (!row) throw unauthenticated();
     const { session } = row;
     const { user } = session;
     const now = new Date();
+    const client = clientOf(session.audience);
     if (
       session.revokedAt ||
       session.idleExpiresAt <= now ||
       session.absoluteExpiresAt <= now ||
       user.status !== 'ACTIVE'
     ) {
+      // An expired fleet or admin session also goes on the Redis list, so the gateway stops its access token now.
+      const expired =
+        session.idleExpiresAt <= now || session.absoluteExpiresAt <= now;
+      if (expired && !session.revokedAt) {
+        await this.sessions.revoke({ id: session.id }, 'EXPIRED');
+      }
       throw unauthenticated();
     }
-    const client = clientOf(session.audience);
 
     if (row.rotatedAt) {
       // Already rotated. Inside the grace window (parallel tabs) hand back the same new token.
@@ -297,12 +340,7 @@ export class AuthService {
         where: { id: session.id },
         data: {
           lastUsedAt: now,
-          idleExpiresAt: new Date(
-            Math.min(
-              now.getTime() + 7 * 24 * 3_600_000,
-              session.absoluteExpiresAt.getTime(),
-            ),
-          ),
+          idleExpiresAt: idleExpiry(client, now, session.absoluteExpiresAt),
         },
       });
       return true;
@@ -445,6 +483,7 @@ export class AuthService {
       sid,
       roles,
       audience: audienceOf(client),
+      groups: user.adminGroups.map((g) => g.adminGroup),
       operatorId: user.roles.find((r) => r.operatorId)?.operatorId,
     });
     return {

@@ -43,6 +43,41 @@ export const changePasswordSchema = z.object({
   newPassword: passwordSchema,
 });
 
+const mfaToken = z.string().min(20).max(200);
+const totpCode = z.string().regex(/^\d{6}$/, 'Enter the 6-digit code.');
+export const mfaSetupSchema = z.object({ mfaToken });
+export const mfaConfirmSchema = z.object({ mfaToken, code: totpCode });
+export const mfaVerifySchema = z
+  .object({
+    mfaToken,
+    code: totpCode.optional(),
+    recoveryCode: z.string().min(8).max(32).optional(),
+  })
+  .refine((v) => (v.code === undefined) !== (v.recoveryCode === undefined), {
+    error: 'Send either code or recoveryCode.',
+  });
+export const mfaSetupResponseSchema = z.object({
+  otpauthUri: z.string(),
+  secret: z.string(),
+});
+export const recoveryCodesSchema = z.object({
+  recoveryCodes: z.array(z.string()).length(10),
+});
+export const sessionsSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.uuid(),
+      current: z.boolean(),
+      client: z.enum(CLIENTS),
+      userAgent: z.string().nullable(),
+      ipPrefix: z.string().nullable(),
+      createdAt: z.iso.datetime(),
+      lastUsedAt: z.iso.datetime(),
+    }),
+  ),
+});
+export const sessionScopeSchema = z.literal('others');
+
 export const providersSchema = z.object({ google: z.boolean() });
 
 export const registeredUserSchema = z.object({

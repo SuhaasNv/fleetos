@@ -7,6 +7,7 @@ import { AuditService } from './audit.service';
 import {
   type Authenticated,
   AuthService,
+  USER_INCLUDE,
   type UserWithRoles,
 } from './auth.service';
 import { CONFIG, type Config } from './config';
@@ -187,13 +188,13 @@ export class GoogleService {
     const at = ipPrefix(meta.ip);
     const linked = await this.prisma.userIdentity.findUnique({
       where: { provider_subject: { provider: PROVIDER, subject: claims.sub } },
-      include: { user: { include: { roles: true } } },
+      include: { user: { include: USER_INCLUDE } },
     });
     const existing =
       linked?.user ??
       (await this.prisma.user.findUnique({
         where: { email: claims.email },
-        include: { roles: true },
+        include: USER_INCLUDE,
       }));
     if (existing && existing.status !== 'ACTIVE') {
       throw problem('ACCOUNT_SUSPENDED', 403, 'This account is not active');
@@ -279,7 +280,7 @@ export class GoogleService {
   private reload(id: string): Promise<UserWithRoles> {
     return this.prisma.user.findUniqueOrThrow({
       where: { id },
-      include: { roles: true },
+      include: USER_INCLUDE,
     });
   }
 }

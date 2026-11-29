@@ -241,7 +241,11 @@ paths:
                   - expiresIn
                   - user
         '401':
-          description: INVALID_CREDENTIALS (same for unknown email and wrong password)
+          description:
+            INVALID_CREDENTIALS (same for unknown email and wrong password);
+            for client admin also MFA_REQUIRED or MFA_SETUP_REQUIRED, whose
+            problem body adds mfaToken (single use, 5 minutes) and no session is
+            created
           content:
             application/problem+json:
               schema:
@@ -260,6 +264,203 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '503':
           description: BUSY (too many password hashes in progress)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/mfa/setup:
+    post:
+      summary: 'Admin MFA: start authenticator setup (needs the mfaToken from
+        MFA_SETUP_REQUIRED)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mfaToken:
+                  type: string
+                  minLength: 20
+                  maxLength: 200
+              required:
+                - mfaToken
+      responses:
+        '200':
+          description: otpauth URI (for a QR code) and the secret in base32
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  otpauthUri:
+                    type: string
+                  secret:
+                    type: string
+                required:
+                  - otpauthUri
+                  - secret
+        '401':
+          description: MFA_TOKEN_INVALID (unknown, expired or used mfaToken) or
+            INVALID_MFA_CODE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/mfa/confirm:
+    post:
+      summary:
+        'Admin MFA: confirm the first code; returns the 10 recovery codes once,
+        then sign in again'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mfaToken:
+                  type: string
+                  minLength: 20
+                  maxLength: 200
+                code:
+                  type: string
+                  pattern: ^\d{6}$
+              required:
+                - mfaToken
+                - code
+      responses:
+        '200':
+          description: Recovery codes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recoveryCodes:
+                    type: array
+                    items:
+                      type: string
+                required:
+                  - recoveryCodes
+        '401':
+          description: MFA_TOKEN_INVALID (unknown, expired or used mfaToken) or
+            INVALID_MFA_CODE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: MFA_SETUP_NOT_STARTED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: SIGN_IN_BLOCKED, with Retry-After
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/mfa/verify:
+    post:
+      summary:
+        'Admin MFA: finish sign-in with an authenticator code or a recovery
+        code; sets fos_rt_admin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mfaToken:
+                  type: string
+                  minLength: 20
+                  maxLength: 200
+                code:
+                  type: string
+                  pattern: ^\d{6}$
+                recoveryCode:
+                  type: string
+                  minLength: 8
+                  maxLength: 32
+              required:
+                - mfaToken
+      responses:
+        '200':
+          description: Signed in
+          headers:
+            Set-Cookie: *a1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken:
+                    type: string
+                  tokenType:
+                    type: string
+                    enum:
+                      - Bearer
+                  expiresIn:
+                    type: number
+                    enum:
+                      - 900
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      email:
+                        type: string
+                      fullName:
+                        type: string
+                      emailVerified:
+                        type: boolean
+                      roles:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                      - id
+                      - email
+                      - fullName
+                      - emailVerified
+                      - roles
+                required:
+                  - accessToken
+                  - tokenType
+                  - expiresIn
+                  - user
+        '401':
+          description: MFA_TOKEN_INVALID (unknown, expired or used mfaToken) or
+            INVALID_MFA_CODE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: SIGN_IN_BLOCKED, with Retry-After
           content:
             application/problem+json:
               schema:
@@ -600,7 +801,127 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: VALIDATION_FAILED (including a wrong current password)
+          description:
+            VALIDATION_FAILED (including a wrong current password, which counts
+            toward the sign-in throttle)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: SIGN_IN_BLOCKED, with Retry-After
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/me/sessions:
+    get:
+      summary: Your active sessions, newest first
+      security: *a2
+      responses:
+        '200':
+          description: Sessions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        current:
+                          type: boolean
+                        client:
+                          type: string
+                          enum:
+                            - web
+                            - fleet
+                            - admin
+                        userAgent:
+                          type:
+                            - string
+                            - 'null'
+                        ipPrefix:
+                          type:
+                            - string
+                            - 'null'
+                        createdAt:
+                          type: string
+                          format: date-time
+                        lastUsedAt:
+                          type: string
+                          format: date-time
+                      required:
+                        - id
+                        - current
+                        - client
+                        - userAgent
+                        - ipPrefix
+                        - createdAt
+                        - lastUsedAt
+                required:
+                  - items
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      summary: Sign out of every session except the current one
+      security: *a2
+      parameters:
+        - schema:
+            type: string
+            enum:
+              - others
+          required: true
+          name: scope
+          in: query
+      responses:
+        '204':
+          description: Other sessions ended
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED (scope must be others)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/me/sessions/{id}:
+    delete:
+      summary:
+        Sign out one of your sessions; ending the current one also clears the
+        cookie
+      security: *a2
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        '204':
+          description: Session ended
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also for another user session)
           content:
             application/problem+json:
               schema:

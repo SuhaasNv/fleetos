@@ -9,3 +9,4 @@ process.env.WEB_BASE_URL = 'http://localhost:5173';
 // Light hashing keeps the suite fast; the production default is in config.ts and ADR-0020.
 process.env.ARGON2_MEMORY_KIB = '19456';
 delete process.env.JWT_PRIVATE_KEY;
+process.env.MFA_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString('base64'); // test key only

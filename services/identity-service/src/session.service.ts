@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { logger } from '@fleetos/nest-kit';
+import { logger, problem } from '@fleetos/nest-kit';
 import { v7 as uuidv7 } from 'uuid';
 import type { Prisma } from '../generated/prisma';
+import { AuditService } from './audit.service';
 import { PrismaService, RedisService } from './infra';
 import {
   type Client,
@@ -11,7 +12,12 @@ import {
 } from './token.service';
 
 const HOUR = 3_600_000;
-const IDLE_MS = 7 * 24 * HOUR;
+/** Idle limits: 15 minutes for admins (FR-IAM-019), 7 days otherwise. */
+const IDLE_MS: Record<Client, number> = {
+  web: 7 * 24 * HOUR,
+  fleet: 7 * 24 * HOUR,
+  admin: 15 * 60_000,
+};
 const ABSOLUTE_MS: Record<Client, number> = {
   web: 30 * 24 * HOUR,
   fleet: 30 * 24 * HOUR,
@@ -19,6 +25,16 @@ const ABSOLUTE_MS: Record<Client, number> = {
 };
 /** The gateway keeps a revoked fleet or admin session out for as long as its access token could live. */
 const REVOKED_SID_TTL_SECONDS = 15 * 60;
+
+/** When a session that is used at `now` goes idle. */
+export const idleExpiry = (
+  client: Client,
+  now: Date,
+  absoluteExpiresAt: Date,
+): Date =>
+  new Date(
+    Math.min(now.getTime() + IDLE_MS[client], absoluteExpiresAt.getTime()),
+  );
 
 export const cookieMaxAgeSeconds = (client: Client): number =>
   ABSOLUTE_MS[client] / 1000;
@@ -39,6 +55,7 @@ export class SessionService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
+    private readonly audit: AuditService,
   ) {}
 
   /** Opens a session and its first refresh token. */
@@ -58,9 +75,7 @@ export class SessionService {
         familyId: uuidv7(),
         audience: audienceOf(client),
         lastUsedAt: now,
-        idleExpiresAt: new Date(
-          Math.min(now.getTime() + IDLE_MS, absolute.getTime()),
-        ),
+        idleExpiresAt: idleExpiry(client, now, absolute),
         absoluteExpiresAt: absolute,
         userAgent: meta.userAgent?.slice(0, 300) ?? null,
         ipPrefix: ipPrefix(meta.ip),
@@ -105,6 +120,63 @@ export class SessionService {
     } catch (error) {
       logger.error({ err: error }, 'could not publish session revocation');
     }
+  }
+
+  /** The user's sessions that can still be used, newest first (FR-IAM-006). */
+  async listActive(userId: string, currentSid: string) {
+    const now = new Date();
+    const rows = await this.prisma.session.findMany({
+      where: {
+        userId,
+        revokedAt: null,
+        idleExpiresAt: { gt: now },
+        absoluteExpiresAt: { gt: now },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    return {
+      items: rows.map((s) => ({
+        id: s.id,
+        current: s.id === currentSid,
+        client: clientOf(s.audience),
+        userAgent: s.userAgent,
+        ipPrefix: s.ipPrefix,
+        createdAt: s.createdAt.toISOString(),
+        lastUsedAt: s.lastUsedAt.toISOString(),
+      })),
+    };
+  }
+
+  /** Ends one of the user's own sessions; any other id, including someone else's, is a 404. Returns its client. */
+  async revokeOwn(userId: string, sessionId: string): Promise<Client> {
+    const session = await this.prisma.session.findFirst({
+      where: { id: sessionId, userId, revokedAt: null },
+    });
+    if (!session) throw problem('NOT_FOUND', 404, 'Session not found');
+    await this.revoke({ id: session.id }, 'USER_REVOKED');
+    await this.audit.record({
+      action: 'user.session_revoked',
+      userId,
+      changes: { sessionId },
+    });
+    return clientOf(session.audience);
+  }
+
+  /** Ends every session of the user except the current one. */
+  async revokeOthers(
+    userId: string,
+    currentSid: string,
+    scope: 'others',
+  ): Promise<void> {
+    await this.revoke(
+      { userId, id: { not: currentSid } },
+      'USER_REVOKED_OTHERS',
+    );
+    await this.audit.record({
+      action: 'user.session_revoked',
+      userId,
+      changes: { scope },
+    });
   }
 
   async isRevoked(sid: string): Promise<boolean> {

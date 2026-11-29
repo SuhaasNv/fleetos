@@ -56,6 +56,11 @@ export class NotificationStub {
 export const tokenFromLink = (email: SentEmail): string =>
   new URL(email.data.link ?? '').searchParams.get('token') ?? '';
 
+/** The Set-Cookie header values of a supertest response. */
+export const setCookies = (res: {
+  headers: Record<string, unknown>;
+}): string[] => (res.headers['set-cookie'] as string[] | undefined) ?? [];
+
 export const STRONG_PASSWORD = 'correct horse battery staple';
 export const OTHER_PASSWORD = 'another long passphrase here';
 
