@@ -107,6 +107,26 @@ Every service uses it, so behaviour is identical everywhere:
 - Web: `/auth/callback` calls `/v1/auth/refresh` and goes home; the sign-in and register screens show "Continue with Google" only when `providers.google` is true.
 - Sign-in page design: the Ebolt-style centred card from `docs/design/inspiration/signin-sky-card-ebolt.jpg` in H Navy Studio (pale blue-grey sky, white card, icon tile, inputs with leading icons, password show/hide, navy button, "or" divider, Google button). Register, forgot and reset use the same card.
 
+### Wave 2: roles, admin MFA, sessions (added 2026-11-30)
+
+**Roles and permissions (story 16, FR-IAM-012, 013).** Identity keeps one role-to-permission map in code (`CUSTOMER`, `OPERATOR_ADMIN`, `OPERATOR_STAFF`, `PLATFORM_ADMIN`; admin groups `SUPPORT`, `FINANCE`, `OPERATIONS`, `SUPER_ADMIN` add permissions for platform admins). A Nest guard `@RequirePermission('...')` checks the verified token; operator roles also carry `opr` and may act only on that operator (`NOT_FOUND` otherwise, never `FORBIDDEN`, NFR-SEC-005). A one-off command creates the first platform admin locally: `pnpm --filter @fleetos/identity-service admin:create --email <e> --name <n>` (prints nothing secret; the admin sets a password through "Forgot password").
+
+**Admin MFA (story 38, FR-IAM-017, 019).**
+- `POST /v1/auth/login` with `client: "admin"` for a `PLATFORM_ADMIN`: if MFA is set up → `401 MFA_REQUIRED { mfaToken }`; if not → `401 MFA_SETUP_REQUIRED { mfaToken }`. No session is created yet. `mfaToken` is random, single use, 5 minutes, stored hashed in Redis.
+- `POST /v1/auth/mfa/setup { mfaToken }` → `{ otpauthUri, secret }` (TOTP, SHA-1, 6 digits, 30 s; secret encrypted at rest with `MFA_ENCRYPTION_KEY`, AES-256-GCM).
+- `POST /v1/auth/mfa/confirm { mfaToken, code }` → `{ recoveryCodes: [10 codes] }` shown once and stored hashed; then the user signs in again.
+- `POST /v1/auth/mfa/verify { mfaToken, code | recoveryCode }` → the normal login response and refresh cookie `fos_rt_admin`. Wrong codes count toward the sign-in throttle; a used recovery code cannot be reused; codes are accepted with ±1 step drift and never twice in the same step.
+- Admin sessions: 15 minutes idle, 8 hours absolute (FR-IAM-019); revoked admin sessions go to the Redis revocation list.
+
+**Your sessions (story 50, FR-IAM-006).**
+- `GET /v1/me/sessions` → `{ items: [{ id, current, client, userAgent, ipPrefix, createdAt, lastUsedAt }] }`, newest first, only active sessions.
+- `DELETE /v1/me/sessions/{id}` → `204`; ending the current one also clears the refresh cookie. Another user's session ID → `404`.
+- `DELETE /v1/me/sessions?scope=others` → `204`, ends every session except the current one.
+
+**Change-password throttle.** Wrong `currentPassword` on `POST /v1/me/password` counts toward the same per-account throttle as sign-in; at the limit → `429 SIGN_IN_BLOCKED`.
+
+**Customer web.** An account page at `/` in the H Navy Studio style: profile summary, email status with resend, "Your sessions" list (this device marked, "Sign out" per row, "Sign out of all other devices"), and sign out.
+
 ## Definition of Done for this sprint
 
 The [Definition of Done in Notion](https://app.notion.com/p/426339c78c33816eaaa6d8adf37f9d74), plus: Argon2id parameters benchmarked on this Mac and recorded in a new ADR; an OpenAPI file per service generated from its Zod schemas; unit tests for every rule above and integration tests against the Compose PostgreSQL and Redis.
