@@ -2,7 +2,7 @@ export { bootstrap } from './bootstrap';
 export { loadConfig } from './config';
 export { getCorrelationId } from './correlation';
 export { HealthService, type ReadinessCheck } from './health';
-export { logger } from './logger';
+export { logger, NestLogger, setServiceName } from './logger';
 export { NestKitModule } from './nest-kit.module';
 export {
   AppError,

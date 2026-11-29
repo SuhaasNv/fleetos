@@ -1,11 +1,7 @@
 import { NestFactory } from '@nestjs/core';
-// Deep import: nest-kit's bootstrap() cannot turn off Nest's body parser, and the gateway must
-// forward request bodies byte for byte. Replace with bootstrap() once it accepts Nest options.
-import {
-  logger,
-  NestLogger,
-  setServiceName,
-} from '@fleetos/nest-kit/dist/logger';
+// Not nest-kit's bootstrap(): the gateway turns off Nest's body parser so request bodies are
+// forwarded byte for byte (payment webhooks need the raw body).
+import { logger, NestLogger, setServiceName } from '@fleetos/nest-kit';
 import { AppModule } from './app.module';
 
 async function main(): Promise<void> {
