@@ -112,6 +112,16 @@ beforeAll(async () => {
       if (mode === 'slow') return; // never answers
       res.setHeader('content-type', 'application/json');
       res.setHeader('x-upstream', 'yes');
+      if (req.url?.startsWith('/v1/auth/google/callback')) {
+        res.statusCode = 302;
+        res.setHeader('location', 'http://localhost:5173/auth/callback');
+        res.setHeader(
+          'set-cookie',
+          'fos_rt_web=g; HttpOnly; Path=/v1/auth/refresh',
+        );
+        res.end();
+        return;
+      }
       if (req.url?.split('?')[0] === '/v1/auth/login') {
         res.setHeader('set-cookie', [
           'fos_rt_web=abc; HttpOnly; Path=/v1/auth/refresh',
@@ -172,6 +182,28 @@ describe('routing', () => {
     expect(res.headers['content-type']).toContain('application/problem+json');
     expect(res.body).toMatchObject({ code: 'NOT_FOUND', status: 404 });
     expect(calls).toHaveLength(0);
+  });
+
+  it.each(['/v1/auth/providers', '/v1/auth/google/start?client=web'])(
+    'GET %s is public and reaches identity',
+    async (path) => {
+      const res = await request(app.getHttpServer()).get(path).expect(200);
+      expect(res.headers['cache-control']).toBe('no-store');
+      expect(last()).toMatchObject({ method: 'GET', url: path });
+      expect(last().headers['x-user-id']).toBeUndefined();
+    },
+  );
+
+  it('passes the Google callback 302, Location and Set-Cookie through unchanged', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/v1/auth/google/callback?code=c&state=s')
+      .redirects(0);
+    expect(res.status).toBe(302);
+    expect(res.headers['location']).toBe('http://localhost:5173/auth/callback');
+    expect(res.headers['set-cookie']).toEqual([
+      'fos_rt_web=g; HttpOnly; Path=/v1/auth/refresh',
+    ]);
+    expect(last().url).toBe('/v1/auth/google/callback?code=c&state=s');
   });
 
   it('reports health and readiness (Redis up)', async () => {
