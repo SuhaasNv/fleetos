@@ -393,6 +393,8 @@ describe('identity: register, verify email, sign in, throttle (integration)', ()
       expect(mail.recipientUserId).toBe(
         (await h.prisma.user.findFirstOrThrow()).id,
       );
+      // The notification service requires the end of the block (contract, sign-in-blocked).
+      expect(Date.parse(mail.data.unblockAt ?? '')).toBeGreaterThan(Date.now());
       await new Promise((r) => setTimeout(r, 150));
       expect(h.notification.count('sign-in-blocked')).toBe(1);
       expect(

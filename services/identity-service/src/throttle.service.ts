@@ -5,7 +5,7 @@ import { RedisService } from './infra';
 import { RetryAfterError } from './retry-after';
 
 const WINDOW_SECONDS = 15 * 60;
-const BLOCK_SECONDS = 15 * 60;
+export const BLOCK_SECONDS = 15 * 60;
 export const ACCOUNT_FAILURE_LIMIT = 10;
 export const IP_FAILURE_LIMIT = 50;
 

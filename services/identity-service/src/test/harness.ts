@@ -10,7 +10,7 @@ import { PrismaService } from '../infra';
 export interface SentEmail {
   template: string;
   recipientUserId: string;
-  data: { link?: string };
+  data: { link?: string; unblockAt?: string };
 }
 
 /** A stand-in for the notification service that records what identity asks it to send. */

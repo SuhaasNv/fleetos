@@ -3,7 +3,7 @@ import { logger, problem } from '@fleetos/nest-kit';
 import { v7 as uuidv7 } from 'uuid';
 import { AuditService } from './audit.service';
 import { EmailService } from './email.service';
-import { Prisma } from '@prisma/client';
+import { Prisma } from '../generated/prisma';
 import { PrismaService, RedisService } from './infra';
 import { PasswordService } from './password.service';
 import { RetryAfterError } from './retry-after';
@@ -14,7 +14,7 @@ import {
   cookieMaxAgeSeconds,
   ipPrefix,
 } from './session.service';
-import { ThrottleService } from './throttle.service';
+import { BLOCK_SECONDS, ThrottleService } from './throttle.service';
 import {
   ACCESS_TOKEN_SECONDS,
   type Client,
@@ -207,7 +207,9 @@ export class AuthService {
           userId: user.id,
           ipPrefix: ipPrefix(meta.ip),
         });
-        this.email.send('sign-in-blocked', user.id);
+        this.email.send('sign-in-blocked', user.id, {
+          unblockAt: new Date(Date.now() + BLOCK_SECONDS * 1000).toISOString(),
+        });
       }
       throw problem(
         'INVALID_CREDENTIALS',
