@@ -53,7 +53,7 @@ const tokenInvalid = () =>
     'Ask for a new link and try again.',
   );
 
-type UserWithRoles = Prisma.UserGetPayload<{ include: { roles: true } }>;
+export type UserWithRoles = Prisma.UserGetPayload<{ include: { roles: true } }>;
 
 @Injectable()
 export class AuthService {
@@ -193,10 +193,10 @@ export class AuthService {
       include: { roles: true },
     });
     let valid = false;
-    if (user) {
+    if (user?.passwordHash) {
       valid = await this.passwords.verify(user.passwordHash, input.password);
     } else {
-      // Same work as a real check, so an unknown email is not faster to reject.
+      // Same work as a real check, so an unknown email (or an account without a password) is not faster to reject.
       await this.passwords.verifyDummy(input.password);
     }
     if (!user || !valid) {
@@ -225,14 +225,23 @@ export class AuthService {
       throw problem('FORBIDDEN', 403, 'This account cannot use this app');
     }
     await this.throttle.reset(input.email, meta.ip);
-    if (this.passwords.needsRehash(user.passwordHash)) {
+    if (user.passwordHash && this.passwords.needsRehash(user.passwordHash)) {
       await this.upgradeHash(user.id, input.password);
     }
-    const session = await this.sessions.start(user.id, input.client, meta);
+    return this.startSession(user, input.client, meta);
+  }
+
+  /** Opens a session for an already-authenticated, active user (password or Google sign-in). */
+  async startSession(
+    user: UserWithRoles,
+    client: Client,
+    meta: RequestMeta,
+  ): Promise<Authenticated> {
+    const session = await this.sessions.start(user.id, client, meta);
     return this.authenticated(
       user,
       session.sessionId,
-      input.client,
+      client,
       session.refreshToken,
     );
   }

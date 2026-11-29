@@ -13,6 +13,7 @@ import {
   loginResponseSchema,
   loginSchema,
   profileSchema,
+  providersSchema,
   registerSchema,
   registeredUserSchema,
   resetPasswordSchema,
@@ -153,6 +154,45 @@ registry.registerPath({
     204: { description: 'Password changed' },
     400: problemResponse('TOKEN_INVALID'),
     422: problemResponse('VALIDATION_FAILED'),
+  },
+});
+registry.registerPath({
+  method: 'get',
+  path: '/v1/auth/providers',
+  summary: 'Which sign-in providers are configured',
+  responses: { 200: { description: 'Providers', ...json(providersSchema) } },
+});
+registry.registerPath({
+  method: 'get',
+  path: '/v1/auth/google/start',
+  summary: 'Start Google sign-in (ADR-0021): redirects to Google',
+  request: { query: z.object({ client: z.literal('web') }) },
+  responses: {
+    302: {
+      description:
+        'Redirect to Google (state, nonce and PKCE stored for 10 minutes)',
+    },
+    400: problemResponse('BAD_REQUEST (client is not web)'),
+    404: problemResponse('NOT_FOUND (Google sign-in is not configured)'),
+  },
+});
+registry.registerPath({
+  method: 'get',
+  path: '/v1/auth/google/callback',
+  summary:
+    'Google redirects here. Success sets the refresh cookie and redirects to WEB_BASE_URL/auth/callback; failure redirects to WEB_BASE_URL/sign-in?error=GOOGLE_FAILED, GOOGLE_EMAIL_UNVERIFIED or ACCOUNT_SUSPENDED',
+  request: {
+    query: z.object({
+      code: z.string().optional(),
+      state: z.string().optional(),
+      error: z.string().optional(),
+    }),
+  },
+  responses: {
+    302: {
+      description: 'Redirect to the web app',
+      headers: { 'Set-Cookie': refreshCookie },
+    },
   },
 });
 registry.registerPath({

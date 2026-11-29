@@ -388,6 +388,75 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /v1/auth/providers:
+    get:
+      summary: Which sign-in providers are configured
+      responses:
+        '200':
+          description: Providers
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  google:
+                    type: boolean
+                required:
+                  - google
+  /v1/auth/google/start:
+    get:
+      summary: 'Start Google sign-in (ADR-0021): redirects to Google'
+      parameters:
+        - schema:
+            type: string
+            enum:
+              - web
+          required: true
+          name: client
+          in: query
+      responses:
+        '302':
+          description: Redirect to Google (state, nonce and PKCE stored for 10 minutes)
+        '400':
+          description: BAD_REQUEST (client is not web)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (Google sign-in is not configured)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/google/callback:
+    get:
+      summary:
+        Google redirects here. Success sets the refresh cookie and redirects to
+        WEB_BASE_URL/auth/callback; failure redirects to
+        WEB_BASE_URL/sign-in?error=GOOGLE_FAILED, GOOGLE_EMAIL_UNVERIFIED or
+        ACCOUNT_SUSPENDED
+      parameters:
+        - schema:
+            type: string
+          required: false
+          name: code
+          in: query
+        - schema:
+            type: string
+          required: false
+          name: state
+          in: query
+        - schema:
+            type: string
+          required: false
+          name: error
+          in: query
+      responses:
+        '302':
+          description: Redirect to the web app
+          headers:
+            Set-Cookie: *a1
   /v1/me:
     get:
       summary: The signed-in user

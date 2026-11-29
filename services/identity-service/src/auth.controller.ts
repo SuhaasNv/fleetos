@@ -4,9 +4,11 @@ import {
   Headers,
   HttpCode,
   Get,
+  Inject,
   Param,
   Patch,
   Post,
+  Query,
   Req,
   Res,
   UseGuards,
@@ -17,6 +19,8 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { AccessGuard, Auth } from './access.guard';
 import { AccountService } from './account.service';
+import { CONFIG, type Config } from './config';
+import { GoogleService } from './google.service';
 import { type Authenticated, AuthService } from './auth.service';
 import { RetryAfterInterceptor } from './retry-after';
 import {
@@ -87,7 +91,47 @@ function sendSession(
 @Controller('v1/auth')
 @UseInterceptors(RetryAfterInterceptor)
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly google: GoogleService,
+    @Inject(CONFIG) private readonly cfg: Config,
+  ) {}
+
+  @Get('providers')
+  providers() {
+    return { google: this.google.configured };
+  }
+
+  @Get('google/start')
+  async googleStart(
+    @Query('client') client: string | undefined,
+    @Res() res: Response,
+  ): Promise<void> {
+    res.redirect(302, await this.google.start(client));
+  }
+
+  @Get('google/callback')
+  async googleCallback(
+    @Query() query: { code?: string; state?: string; error?: string },
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<void> {
+    const result = await this.google.callback(
+      {
+        code: typeof query.code === 'string' ? query.code : undefined,
+        state: typeof query.state === 'string' ? query.state : undefined,
+        error: typeof query.error === 'string' ? query.error : undefined,
+      },
+      requestMeta(req),
+    );
+    const web = this.cfg.WEB_BASE_URL.replace(/\/$/, '');
+    if ('error' in result) {
+      res.redirect(302, `${web}/sign-in?error=${result.error}`);
+      return;
+    }
+    sendSession(res, result.session);
+    res.redirect(302, `${web}/auth/callback`);
+  }
 
   @Post('register')
   register(
