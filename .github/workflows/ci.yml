@@ -26,6 +26,8 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
+      - name: Start PostgreSQL, Redis and Mailpit for integration tests
+        run: cp .env.example .env && docker compose --profile core up -d --wait
       - run: pnpm test
       - run: pnpm build
       - run: node scripts/check-deps.mjs
