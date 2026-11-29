@@ -24,4 +24,10 @@ describe('GET /health', () => {
       .expect(200)
       .expect({ status: 'ok' });
   });
+
+  it('returns problem details for unknown routes', async () => {
+    const res = await request(app.getHttpServer()).get('/nope').expect(404);
+    expect(res.body).toMatchObject({ status: 404, code: 'NOT_FOUND' });
+    expect(res.body.correlationId).toBe(res.headers['x-correlation-id']);
+  });
 });

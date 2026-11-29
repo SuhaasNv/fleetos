@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { HealthController } from './health.controller';
+import { NestKitModule } from '@fleetos/nest-kit';
 
-@Module({ controllers: [HealthController] })
+@Module({ imports: [NestKitModule] })
 export class AppModule {}
