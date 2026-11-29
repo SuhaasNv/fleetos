@@ -25,6 +25,7 @@ An ADR records one significant decision: the situation, the options, what was ch
 | [0017](0017-gateway-api-ingress.md) | Kubernetes Gateway API with Envoy Gateway and cert-manager | Accepted |
 | [0018](0018-assistant-service.md) | A separate Assistant service, using the Claude API with the user's own permissions | Accepted |
 | [0019](0019-read-models-for-admin-and-analytics.md) | Read models for admin views, analytics and audit without extra services | Accepted |
+| [0020](0020-argon2id-parameters.md) | Argon2id parameters from a benchmark: 192 MiB, 2 iterations, parallelism 1 | Accepted |
 
 ## Template
 
