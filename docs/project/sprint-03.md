@@ -57,8 +57,8 @@ Every service uses it, so behaviour is identical everywhere:
 
 | Public path | Upstream | Access token |
 |---|---|---|
-| `POST /v1/auth/register`, `/verify-email`, `/login`, `/refresh`, `/password/forgot`, `/password/reset` | Identity, same path | Not required |
-| `POST /v1/auth/verify-email/resend`, `/logout`, `/mfa/*`; `GET, PATCH /v1/me`; `POST /v1/me/password`; `GET, DELETE /v1/me/sessions...` | Identity, same path | Required |
+| `POST /v1/auth/register`, `/verify-email`, `/login`, `/refresh`, `/password/forgot`, `/password/reset`, `/mfa/*` (authorised by the `mfaToken`) | Identity, same path | Not required |
+| `POST /v1/auth/verify-email/resend`, `/logout`; `GET, PATCH /v1/me`; `POST /v1/me/password`; `GET, DELETE /v1/me/sessions...` | Identity, same path | Required |
 | `/internal/**`, `/.well-known/**` | Not routed | — |
 
 - The gateway verifies `Authorization: Bearer` tokens itself (ES256, JWKS from `http://localhost:4001/.well-known/jwks.json`, cached, refetched once when a `kid` is unknown), checks `iss = fleetos-identity`, `exp`, and the audience for the route group (`/v1/...` accepts `fleetos-web`; `/v1/fleet/...` `fleetos-fleet`; `/v1/admin/...` `fleetos-admin`).
@@ -117,6 +117,10 @@ Every service uses it, so behaviour is identical everywhere:
 - `POST /v1/auth/mfa/confirm { mfaToken, code }` → `{ recoveryCodes: [10 codes] }` shown once and stored hashed; then the user signs in again.
 - `POST /v1/auth/mfa/verify { mfaToken, code | recoveryCode }` → the normal login response and refresh cookie `fos_rt_admin`. Wrong codes count toward the sign-in throttle; a used recovery code cannot be reused; codes are accepted with ±1 step drift and never twice in the same step.
 - Admin sessions: 15 minutes idle, 8 hours absolute (FR-IAM-019); revoked admin sessions go to the Redis revocation list.
+
+- Errors: `401 MFA_TOKEN_INVALID` (missing, expired or used `mfaToken`), `401 INVALID_MFA_CODE`, `409 MFA_SETUP_NOT_STARTED` (confirm before setup).
+- Local setup: set `MFA_ENCRYPTION_KEY` in `services/identity-service/.env` (`openssl rand -base64 32`; development generates a temporary key with a warning, production refuses to start without it). Create the first admin with `admin:create`, then set its password through "Forgot password" and sign in with `client: "admin"` to enrol TOTP.
+- A platform admin who signs in with `client: "web"` gets an ordinary customer-audience token with no admin permissions; admin permissions exist only in `fleetos-admin` tokens.
 
 **Your sessions (story 50, FR-IAM-006).**
 - `GET /v1/me/sessions` → `{ items: [{ id, current, client, userAgent, ipPrefix, createdAt, lastUsedAt }] }`, newest first, only active sessions.
