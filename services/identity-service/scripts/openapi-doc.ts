@@ -1,0 +1,241 @@
+import {
+  OpenAPIRegistry,
+  OpenApiGeneratorV31,
+  extendZodWithOpenApi,
+} from '@asteasolutions/zod-to-openapi';
+import { format } from 'prettier';
+import { stringify } from 'yaml';
+import { z } from 'zod';
+import {
+  changePasswordSchema,
+  contactSchema,
+  forgotPasswordSchema,
+  loginResponseSchema,
+  loginSchema,
+  profileSchema,
+  registerSchema,
+  registeredUserSchema,
+  resetPasswordSchema,
+  updateProfileSchema,
+  verifyEmailSchema,
+} from '../src/schemas';
+
+extendZodWithOpenApi(z);
+
+const problemSchema = z.object({
+  type: z.string(),
+  title: z.string(),
+  status: z.number().int(),
+  code: z.string(),
+  detail: z.string().optional(),
+  correlationId: z.string(),
+  errors: z.array(
+    z.object({ field: z.string(), code: z.string(), message: z.string() }),
+  ),
+});
+
+const registry = new OpenAPIRegistry();
+const bearer = registry.registerComponent('securitySchemes', 'bearerAuth', {
+  type: 'http',
+  scheme: 'bearer',
+  bearerFormat: 'JWT',
+});
+const problems = registry.register('Problem', problemSchema);
+const problemResponse = (description: string) => ({
+  description,
+  content: { 'application/problem+json': { schema: problems } },
+});
+const json = <T extends z.ZodType>(schema: T) => ({
+  content: { 'application/json': { schema } },
+});
+const secured = [{ [bearer.name]: [] }];
+
+const refreshCookie = {
+  description:
+    'Refresh token cookie fos_rt_web, fos_rt_fleet or fos_rt_admin: HttpOnly, Secure, SameSite=Strict, Path=/v1/auth/refresh.',
+  schema: { type: 'string' as const },
+};
+
+registry.registerPath({
+  method: 'post',
+  path: '/v1/auth/register',
+  summary: 'Create a customer account and send the verification email',
+  request: { body: { required: true, ...json(registerSchema) } },
+  responses: {
+    201: { description: 'Account created', ...json(registeredUserSchema) },
+    409: problemResponse('EMAIL_TAKEN'),
+    422: problemResponse('VALIDATION_FAILED (password rules, FR-IAM-010)'),
+  },
+});
+registry.registerPath({
+  method: 'post',
+  path: '/v1/auth/verify-email',
+  summary: 'Use an email verification token (single use, 24 hours)',
+  request: { body: { required: true, ...json(verifyEmailSchema) } },
+  responses: {
+    204: { description: 'Email verified' },
+    400: problemResponse('TOKEN_INVALID'),
+  },
+});
+registry.registerPath({
+  method: 'post',
+  path: '/v1/auth/verify-email/resend',
+  summary: 'Send a new verification link (3 per hour per user)',
+  security: secured,
+  responses: {
+    202: { description: 'Accepted' },
+    401: problemResponse('UNAUTHENTICATED'),
+    429: problemResponse('RATE_LIMITED, with Retry-After'),
+  },
+});
+registry.registerPath({
+  method: 'post',
+  path: '/v1/auth/login',
+  summary: 'Sign in; sets the refresh cookie',
+  request: { body: { required: true, ...json(loginSchema) } },
+  responses: {
+    200: {
+      description: 'Signed in',
+      headers: { 'Set-Cookie': refreshCookie },
+      ...json(loginResponseSchema),
+    },
+    401: problemResponse(
+      'INVALID_CREDENTIALS (same for unknown email and wrong password)',
+    ),
+    403: problemResponse(
+      'FORBIDDEN (suspended, or the roles do not allow this client)',
+    ),
+    429: problemResponse('SIGN_IN_BLOCKED or RATE_LIMITED, with Retry-After'),
+    503: problemResponse('BUSY (too many password hashes in progress)'),
+  },
+});
+registry.registerPath({
+  method: 'post',
+  path: '/v1/auth/refresh',
+  summary:
+    'Rotate the refresh token (cookie only) and issue a new access token',
+  responses: {
+    200: {
+      description: 'New access token and a new cookie',
+      headers: { 'Set-Cookie': refreshCookie },
+      ...json(loginResponseSchema),
+    },
+    401: problemResponse(
+      'UNAUTHENTICATED (missing, expired, revoked or reused)',
+    ),
+  },
+});
+registry.registerPath({
+  method: 'post',
+  path: '/v1/auth/logout',
+  summary: 'Revoke the current session and clear the cookie',
+  security: secured,
+  responses: {
+    204: { description: 'Signed out' },
+    401: problemResponse('UNAUTHENTICATED'),
+  },
+});
+registry.registerPath({
+  method: 'post',
+  path: '/v1/auth/password/forgot',
+  summary:
+    'Request a reset link; always 202 whether or not the email has an account',
+  request: { body: { required: true, ...json(forgotPasswordSchema) } },
+  responses: { 202: { description: 'Accepted' } },
+});
+registry.registerPath({
+  method: 'post',
+  path: '/v1/auth/password/reset',
+  summary:
+    'Set a new password with a reset token (single use, 30 minutes); signs out everywhere',
+  request: { body: { required: true, ...json(resetPasswordSchema) } },
+  responses: {
+    204: { description: 'Password changed' },
+    400: problemResponse('TOKEN_INVALID'),
+    422: problemResponse('VALIDATION_FAILED'),
+  },
+});
+registry.registerPath({
+  method: 'get',
+  path: '/v1/me',
+  summary: 'The signed-in user',
+  security: secured,
+  responses: {
+    200: {
+      description: 'Profile, with ETag "v<version>"',
+      ...json(profileSchema),
+    },
+    401: problemResponse('UNAUTHENTICATED'),
+  },
+});
+registry.registerPath({
+  method: 'patch',
+  path: '/v1/me',
+  summary: 'Change name or phone (optional If-Match)',
+  security: secured,
+  request: { body: { required: true, ...json(updateProfileSchema) } },
+  responses: {
+    200: { description: 'Updated profile', ...json(profileSchema) },
+    401: problemResponse('UNAUTHENTICATED'),
+    412: problemResponse('PRECONDITION_FAILED'),
+    422: problemResponse('VALIDATION_FAILED'),
+  },
+});
+registry.registerPath({
+  method: 'post',
+  path: '/v1/me/password',
+  summary:
+    'Change password; other sessions are revoked and a security email is sent',
+  security: secured,
+  request: { body: { required: true, ...json(changePasswordSchema) } },
+  responses: {
+    204: { description: 'Password changed' },
+    401: problemResponse('UNAUTHENTICATED'),
+    422: problemResponse(
+      'VALIDATION_FAILED (including a wrong current password)',
+    ),
+  },
+});
+registry.registerPath({
+  method: 'get',
+  path: '/.well-known/jwks.json',
+  summary: 'Public signing keys (ES256) for verifying access tokens',
+  responses: {
+    200: {
+      description: 'JWK set',
+      ...json(z.object({ keys: z.array(z.record(z.string(), z.unknown())) })),
+    },
+  },
+});
+registry.registerPath({
+  method: 'get',
+  path: '/internal/v1/users/{id}/contact',
+  summary:
+    'Internal: where to send email to a user (never routed by the gateway)',
+  request: { params: z.object({ id: z.uuid() }) },
+  responses: {
+    200: { description: 'Contact', ...json(contactSchema) },
+    404: problemResponse('NOT_FOUND'),
+  },
+});
+
+/** The service's OpenAPI document as YAML, generated from the same Zod schemas the controllers validate with. */
+export function buildOpenApiYaml(): Promise<string> {
+  const document = new OpenApiGeneratorV31(
+    registry.definitions,
+  ).generateDocument({
+    openapi: '3.1.0',
+    info: {
+      title: 'FleetOS Identity Service',
+      version: '0.1.0',
+      description:
+        'Public paths are served through the gateway. Errors are RFC 9457 problem details.',
+    },
+    servers: [{ url: 'http://localhost:4001' }],
+  });
+  return format(stringify(document), {
+    parser: 'yaml',
+    singleQuote: true,
+    trailingComma: 'all',
+  });
+}
