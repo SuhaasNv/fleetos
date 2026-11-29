@@ -4,7 +4,15 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # One pull request for minor and patch updates; majors stay separate
+      # because they need a deliberate upgrade (retro, Sprint 2).
+      npm-minor-patch:
+        update-types: [minor, patch]
