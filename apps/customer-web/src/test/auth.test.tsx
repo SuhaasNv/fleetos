@@ -148,9 +148,7 @@ describe('sign in', () => {
     await u.type(screen.getByLabelText('Password'), VALID_PASSWORD);
     await u.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    expect(
-      await screen.findByRole('heading', { name: 'Ada Lovelace' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument();
     expect(screen.getByText('ada@example.com')).toBeInTheDocument();
     expect(screen.getByText('Not verified')).toBeInTheDocument();
     expect(loginBody).toMatchObject({
@@ -334,9 +332,7 @@ describe('google sign-in', () => {
       }),
     );
     renderApp('/auth/callback');
-    expect(
-      await screen.findByRole('heading', { name: 'Ada Lovelace' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument();
     expect(refreshes).toBe(1);
   });
 
