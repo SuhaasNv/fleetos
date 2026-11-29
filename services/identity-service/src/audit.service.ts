@@ -10,7 +10,10 @@ export type AuditAction =
   | 'user.password_reset'
   | 'user.password_changed'
   | 'session.refresh_token_reuse_detected'
-  | 'user.sign_in_blocked';
+  | 'user.sign_in_blocked'
+  | 'user.google_sign_in'
+  | 'user.google_linked'
+  | 'user.created_via_google';
 
 /** Insert-only audit trail (NFR-SEC-011). Pass `db` to write inside the caller's transaction. */
 @Injectable()

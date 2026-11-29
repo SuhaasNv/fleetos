@@ -43,6 +43,8 @@ export const changePasswordSchema = z.object({
   newPassword: passwordSchema,
 });
 
+export const providersSchema = z.object({ google: z.boolean() });
+
 export const registeredUserSchema = z.object({
   id: z.uuid(),
   email: z.string(),

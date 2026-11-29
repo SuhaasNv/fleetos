@@ -14,7 +14,8 @@ model User {
   id              String    @id @db.Uuid
   email           String    @unique @db.Citext
   emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz(3)
-  passwordHash    String    @map("password_hash")
+  // Null for accounts created by Google sign-in (ADR-0021) until the person sets one.
+  passwordHash    String?   @map("password_hash")
   fullName        String    @map("full_name")
   phone           String?
   status          String    @default("ACTIVE")
@@ -22,9 +23,10 @@ model User {
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   anonymisedAt    DateTime? @map("anonymised_at") @db.Timestamptz(3)
 
-  roles    RoleAssignment[]
-  sessions Session[]
-  tokens   OneTimeToken[]
+  roles      RoleAssignment[]
+  sessions   Session[]
+  tokens     OneTimeToken[]
+  identities UserIdentity[]
 
   @@map("user")
 }
@@ -88,6 +90,21 @@ model OneTimeToken {
 
   @@index([userId, purpose])
   @@map("one_time_token")
+}
+
+model UserIdentity {
+  id          String   @id @db.Uuid
+  provider    String
+  subject     String
+  userId      String   @map("user_id") @db.Uuid
+  emailAtLink String   @map("email_at_link") @db.Citext
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, subject])
+  @@index([userId])
+  @@map("user_identity")
 }
 
 model AuditRecord {

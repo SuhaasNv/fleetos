@@ -88,14 +88,21 @@ export class AccountService {
       where: { id: auth.userId },
     });
     if (!user) throw problem('UNAUTHENTICATED', 401, 'Sign in again');
-    if (!(await this.passwords.verify(user.passwordHash, currentPassword))) {
-      throw problem('VALIDATION_FAILED', 422, 'Validation failed', undefined, [
-        {
-          field: 'currentPassword',
-          code: 'INVALID_CURRENT_PASSWORD',
-          message: 'The current password is not correct.',
-        },
+    const wrong = (code: string, message: string) =>
+      problem('VALIDATION_FAILED', 422, 'Validation failed', undefined, [
+        { field: 'currentPassword', code, message },
       ]);
+    if (!user.passwordHash) {
+      throw wrong(
+        'NO_PASSWORD',
+        'This account has no password yet; use Forgot password.',
+      );
+    }
+    if (!(await this.passwords.verify(user.passwordHash, currentPassword))) {
+      throw wrong(
+        'INVALID_CURRENT_PASSWORD',
+        'The current password is not correct.',
+      );
     }
     const passwordHash = await this.passwords.hash(newPassword);
     await this.prisma.$transaction(async (tx) => {

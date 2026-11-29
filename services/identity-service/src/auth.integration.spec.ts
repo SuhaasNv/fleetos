@@ -65,9 +65,9 @@ describe('identity: register, verify email, sign in, throttle (integration)', ()
         include: { roles: true },
       });
       expect(user.passwordHash).toMatch(/^\$argon2id\$v=19\$m=\d+,t=\d+,p=1\$/);
-      expect(await argon2.verify(user.passwordHash, STRONG_PASSWORD)).toBe(
-        true,
-      );
+      expect(
+        await argon2.verify(user.passwordHash ?? '', STRONG_PASSWORD),
+      ).toBe(true);
       expect(user.roles.map((r) => r.role)).toEqual(['CUSTOMER']);
       expect(user.emailVerifiedAt).toBeNull();
 

@@ -16,6 +16,27 @@ const schema = z
       (v) => (v === '' ? undefined : v),
       z.string().min(1).optional(),
     ),
+    // Google sign-in (ADR-0021). Off unless both the client ID and the secret are set.
+    GOOGLE_CLIENT_ID: z.preprocess(
+      (v) => (v === '' ? undefined : v),
+      z.string().min(1).optional(),
+    ),
+    GOOGLE_CLIENT_SECRET: z.preprocess(
+      (v) => (v === '' ? undefined : v),
+      z.string().min(1).optional(),
+    ),
+    GOOGLE_REDIRECT_URI: z
+      .url()
+      .default('http://localhost:5173/v1/auth/google/callback'),
+    // Google's real endpoints; tests point these at a fake.
+    GOOGLE_AUTH_URL: z
+      .url()
+      .default('https://accounts.google.com/o/oauth2/v2/auth'),
+    GOOGLE_TOKEN_URL: z.url().default('https://oauth2.googleapis.com/token'),
+    GOOGLE_JWKS_URL: z
+      .url()
+      .default('https://www.googleapis.com/oauth2/v3/certs'),
+    GOOGLE_ISSUER: z.string().default('https://accounts.google.com'),
     // Prefix for every Redis key. Empty in real environments; tests set one.
     REDIS_KEY_PREFIX: z.string().default(''),
     // Argon2id (ADR-0020). Memory is tunable because the right value depends on the container size.
