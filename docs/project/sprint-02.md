@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Dates | Started 2026-11-28 (ahead of the planned 2026-12-14); ends 2026-12-25. About half capacity over the holidays |
-| Status | In progress: Part A complete (G2 approved 2026-11-28); Part B B2 to B6 done locally 2026-11-29; B1 done (repository public); B7 waits for the owner |
+| Status | In progress: Part A complete (G2 approved 2026-11-28); Part B B2 to B6 done locally 2026-11-29; B1 and B7 done |
 | Notion | FleetOS → Sprints → Sprint 2 |
 
 ## Sprint goal
@@ -46,7 +46,7 @@ Part B is built by builder agents in separate git worktrees, each owning its own
 | B4 | CI: format, lint, type check, unit tests, commit-title check, secret scanning, on an empty service | Done; on GitHub the `checks` job passed on the first push; `secret-scan` failed on that push only (gitleaks-action cannot diff from the root commit), local gitleaks found no leaks |
 | B5 | Terraform skeleton for DigitalOcean (no apply until the owner approves the Sprint 3 cluster) | Done: [infrastructure/terraform](../../infrastructure/terraform/README.md); validated, never applied |
 | B6 | Helm chart skeleton and `deploy/envs/` layout | Done: [chart](../../infrastructure/helm/fleetos-service/README.md), [deploy/envs](../../deploy/envs/README.md), Argo CD ApplicationSet |
-| B7 | GitHub environments `dev`, `staging`, `production` with protection rules | Waits for the GitHub repository |
+| B7 | GitHub environments `dev`, `staging`, `production` with protection rules | Done 2026-11-29: `dev` deploys from `main` only; `staging` and `production` deploy from `main` only and need the owner's approval (required reviewer SuhaasNv). Environment secrets are added when Sprint 3 needs them |
 
 ### Part B verification (2026-11-29, local)
 
