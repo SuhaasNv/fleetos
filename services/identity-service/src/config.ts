@@ -11,7 +11,11 @@ const schema = z
     REDIS_URL: z.string().min(1),
     NOTIFICATION_URL: z.url().default('http://localhost:4005'),
     WEB_BASE_URL: z.url().default('http://localhost:5173'),
-    JWT_PRIVATE_KEY: z.string().min(1).optional(),
+    // An empty value (as in .env.example) means "not set".
+    JWT_PRIVATE_KEY: z.preprocess(
+      (v) => (v === '' ? undefined : v),
+      z.string().min(1).optional(),
+    ),
     // Prefix for every Redis key. Empty in real environments; tests set one.
     REDIS_KEY_PREFIX: z.string().default(''),
     // Argon2id (ADR-0020). Memory is tunable because the right value depends on the container size.
