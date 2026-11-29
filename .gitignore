@@ -33,3 +33,7 @@ crash.log
 
 # Prisma clients, generated per service
 services/*/generated/
+
+# Third-party inspiration screenshots: kept locally, not published
+docs/design/inspiration/*.jpg
+docs/design/inspiration/*.png

@@ -18,6 +18,9 @@ Save the images in this folder with these names so the notes below line up:
 | `03-ev-dark.jpg` | Dark electric-car dealer site |
 | `04-emons-logistics-red.jpg` | "Emons" logistics site, red with isometric illustration |
 | `05-wrennall-haulage.jpg` | "Wrennall Brothers" haulage site, red and black with torn-paper edges |
+| `signin-sky-card-ebolt.jpg` | "Ebolt" sign-in card on a pale sky background (saved 2026-11-29, [pin source](https://i.pinimg.com/736x/16/93/bb/1693bb9d42cd16161f3069ea9af85eee.jpg)) |
+| `signin-split-dark-uisocial.jpg` | "UISOCIAL" split sign-in: image panel left, form with Google button right (saved 2026-11-29, [pin source](https://i.pinimg.com/originals/bd/0b/bf/bd0bbf74f1f7f49b75fdda9a54b11c4b.jpg)) |
+| *(not found)* | Orange "Create an account" card with a testimonial panel; shared in chat on 2026-11-29, not found on Pinterest |
 
 ## What to take from each
 
@@ -62,3 +65,9 @@ The owner chose **H Navy Studio**, the light direction adapted from reference 01
 | C | A, plus a dark theme derived from 03 | Most work; dark theme could be a Sprint 8 stretch goal |
 
 The chosen option becomes the design tokens in Sprint 2 and the shared component library from Sprint 3.
+
+### Sign-in references (2026-11-29, owner request: "sign-in page something like this, with Google SSO")
+- **Ebolt sky card** (primary reference): a single centred card on a soft sky gradient with faint concentric arcs; an icon tile above a short title and one-line subtitle; inputs with leading icons and a show/hide eye on the password; "Forgot password?" right-aligned; a dark full-width primary button; a dotted "or" divider and social buttons. For FleetOS: the sky becomes the H Navy Studio pale blue-grey (#E9EEF4 to white), the primary button is navy, and the only social button is Google.
+- **UISOCIAL split**: an image panel beside the form, "Login with Google" as a full-width outline button above the primary action. For FleetOS on wide screens, a car cutout can sit in a side panel; the form keeps one column.
+- **Orange create-account** (not saved): a calm, wide sign-up card with the form on the left and a visual on the right. Its testimonial and statistics are invented marketing copy; FleetOS does not copy that.
+

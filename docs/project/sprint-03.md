@@ -99,6 +99,14 @@ Every service uses it, so behaviour is identical everywhere:
 - Access token in memory only; on start-up and on `401` the app calls `/v1/auth/refresh` once, then retries the request. Never `localStorage`.
 - Every error shows the problem-details `title`; field errors appear next to their fields. Works at 375, 768 and 1280 px and by keyboard.
 
+### Google sign-in and the new sign-in page (added 2026-11-29, owner request; [ADR-0021](../adr/0021-google-sign-in.md))
+
+- `GET /v1/auth/providers` → `{ "google": true | false }` (public).
+- `GET /v1/auth/google/start?client=web` → `302` to Google (public); `404 NOT_FOUND` when Google is not configured.
+- `GET /v1/auth/google/callback?code=&state=` → on success sets `fos_rt_web` and `302` to `WEB_BASE_URL/auth/callback`; on failure `302` to `WEB_BASE_URL/sign-in?error=GOOGLE_FAILED` (or `GOOGLE_EMAIL_UNVERIFIED`). The gateway passes `302`, `Location` and `Set-Cookie` through unchanged.
+- Web: `/auth/callback` calls `/v1/auth/refresh` and goes home; the sign-in and register screens show "Continue with Google" only when `providers.google` is true.
+- Sign-in page design: the Ebolt-style centred card from `docs/design/inspiration/signin-sky-card-ebolt.jpg` in H Navy Studio (pale blue-grey sky, white card, icon tile, inputs with leading icons, password show/hide, navy button, "or" divider, Google button). Register, forgot and reset use the same card.
+
 ## Definition of Done for this sprint
 
 The [Definition of Done in Notion](https://app.notion.com/p/426339c78c33816eaaa6d8adf37f9d74), plus: Argon2id parameters benchmarked on this Mac and recorded in a new ADR; an OpenAPI file per service generated from its Zod schemas; unit tests for every rule above and integration tests against the Compose PostgreSQL and Redis.
