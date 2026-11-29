@@ -30,6 +30,10 @@ export interface AuthClaims {
   userId: string;
   sid: string;
   roles: string[];
+  /** Admin permission groups (platform admins only). */
+  groups: string[];
+  /** The operator an operator-role user belongs to. */
+  operatorId?: string;
   audience: string;
 }
 
@@ -81,12 +85,14 @@ export class TokenService implements OnModuleInit {
     userId: string;
     sid: string;
     roles: string[];
+    groups?: string[];
     audience: string;
     operatorId?: string | null;
   }): Promise<string> {
     return new SignJWT({
       sid: input.sid,
       roles: input.roles,
+      ...(input.groups && input.groups.length > 0 && { groups: input.groups }),
       ...(input.operatorId && { opr: input.operatorId }),
     })
       .setProtectedHeader({ alg: 'ES256', kid: this.publicJwk.kid, typ: 'JWT' })
@@ -106,7 +112,7 @@ export class TokenService implements OnModuleInit {
         issuer: ISSUER,
         audience: CLIENTS.map(audienceOf),
       });
-      const { sub, sid, roles, aud } = payload;
+      const { sub, sid, roles, aud, groups, opr } = payload;
       if (
         typeof sub !== 'string' ||
         typeof sid !== 'string' ||
@@ -115,7 +121,14 @@ export class TokenService implements OnModuleInit {
       ) {
         throw new Error('missing claims');
       }
-      return { userId: sub, sid, roles: roles.map(String), audience: aud };
+      return {
+        userId: sub,
+        sid,
+        roles: roles.map(String),
+        groups: Array.isArray(groups) ? groups.map(String) : [],
+        ...(typeof opr === 'string' && { operatorId: opr }),
+        audience: aud,
+      };
     } catch {
       throw problem('UNAUTHENTICATED', 401, 'Authentication required');
     }

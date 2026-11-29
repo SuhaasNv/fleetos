@@ -194,6 +194,40 @@ describe('routing', () => {
     },
   );
 
+  it.each(['setup', 'confirm', 'verify'])(
+    'POST /v1/auth/mfa/%s is public (the mfaToken is the credential) and reaches identity',
+    async (step) => {
+      await request(app.getHttpServer())
+        .post(`/v1/auth/mfa/${step}`)
+        .send({ mfaToken: 'x' })
+        .expect(200);
+      expect(last()).toMatchObject({
+        method: 'POST',
+        url: `/v1/auth/mfa/${step}`,
+      });
+      expect(last().headers['x-user-id']).toBeUndefined();
+    },
+  );
+
+  it.each([
+    '/v1/me/sessions',
+    '/v1/me/sessions?scope=others',
+    '/v1/me/sessions/0193b2c4-0000-7000-8000-000000000002',
+  ])(
+    'DELETE %s needs a token and reaches identity with its query',
+    async (path) => {
+      const client = request(app.getHttpServer());
+      await client.delete(path).expect(401);
+      expect(calls).toHaveLength(0);
+      await client
+        .delete(path)
+        .set('authorization', `Bearer ${await token({})}`)
+        .expect(200);
+      expect(last()).toMatchObject({ method: 'DELETE', url: path });
+      expect(last().headers['x-user-id']).toBe('user-1');
+    },
+  );
+
   it('passes the Google callback 302, Location and Set-Cookie through unchanged', async () => {
     const res = await request(app.getHttpServer())
       .get('/v1/auth/google/callback?code=c&state=s')

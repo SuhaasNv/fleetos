@@ -13,7 +13,13 @@ export type AuditAction =
   | 'user.sign_in_blocked'
   | 'user.google_sign_in'
   | 'user.google_linked'
-  | 'user.created_via_google';
+  | 'user.created_via_google'
+  | 'user.session_revoked'
+  | 'user.mfa_enrolled'
+  | 'user.mfa_verified'
+  | 'user.mfa_failed'
+  | 'user.recovery_code_used'
+  | 'user.admin_created';
 
 /** Insert-only audit trail (NFR-SEC-011). Pass `db` to write inside the caller's transaction. */
 @Injectable()

@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { problem } from '@fleetos/nest-kit';
 import { AuditService } from './audit.service';
+import { AuthService } from './auth.service';
 import { EmailService } from './email.service';
 import { PrismaService } from './infra';
 import { PasswordService } from './password.service';
 import type { Profile } from './schemas';
 import { type RequestMeta, SessionService, ipPrefix } from './session.service';
+import { ThrottleService } from './throttle.service';
 import type { AuthClaims } from './token.service';
 
 type Row = {
@@ -38,6 +40,8 @@ export class AccountService {
     private readonly sessions: SessionService,
     private readonly email: EmailService,
     private readonly audit: AuditService,
+    private readonly auth: AuthService,
+    private readonly throttle: ThrottleService,
   ) {}
 
   async get(userId: string) {
@@ -88,6 +92,8 @@ export class AccountService {
       where: { id: auth.userId },
     });
     if (!user) throw problem('UNAUTHENTICATED', 401, 'Sign in again');
+    // Guessing the current password counts like a failed sign-in, and a blocked account is refused outright.
+    await this.throttle.assertAllowed(user.email, meta.ip);
     const wrong = (code: string, message: string) =>
       problem('VALIDATION_FAILED', 422, 'Validation failed', undefined, [
         { field: 'currentPassword', code, message },
@@ -99,11 +105,13 @@ export class AccountService {
       );
     }
     if (!(await this.passwords.verify(user.passwordHash, currentPassword))) {
+      await this.auth.recordSignInFailure(user.email, user.id, meta.ip);
       throw wrong(
         'INVALID_CURRENT_PASSWORD',
         'The current password is not correct.',
       );
     }
+    await this.throttle.reset(user.email, meta.ip);
     const passwordHash = await this.passwords.hash(newPassword);
     await this.prisma.$transaction(async (tx) => {
       await tx.user.update({

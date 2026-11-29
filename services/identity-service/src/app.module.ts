@@ -12,6 +12,8 @@ import {
 import { AuthService } from './auth.service';
 import { configProvider } from './config';
 import { GoogleService } from './google.service';
+import { MfaService } from './mfa.service';
+import { PermissionGuard } from './permissions';
 import { EmailService } from './email.service';
 import { PrismaService, RedisService } from './infra';
 import { PasswordService } from './password.service';
@@ -40,8 +42,10 @@ import { TokenService } from './token.service';
     AuditService,
     AuthService,
     GoogleService,
+    MfaService,
     AccountService,
     AccessGuard,
+    PermissionGuard,
     RetryAfterInterceptor,
   ],
 })

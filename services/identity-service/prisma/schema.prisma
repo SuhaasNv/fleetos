@@ -23,10 +23,13 @@ model User {
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   anonymisedAt    DateTime? @map("anonymised_at") @db.Timestamptz(3)
 
-  roles      RoleAssignment[]
-  sessions   Session[]
-  tokens     OneTimeToken[]
-  identities UserIdentity[]
+  roles         RoleAssignment[]
+  adminGroups   AdminGroupMember[]
+  sessions      Session[]
+  tokens        OneTimeToken[]
+  identities    UserIdentity[]
+  mfaCredential MfaCredential[]
+  recoveryCodes RecoveryCode[]
 
   @@map("user")
 }
@@ -41,6 +44,46 @@ model RoleAssignment {
 
   @@id([userId, role])
   @@map("role_assignment")
+}
+
+// Admin permission groups: SUPPORT, FINANCE, OPERATIONS, SUPER_ADMIN (platform admins only).
+model AdminGroupMember {
+  userId     String @map("user_id") @db.Uuid
+  adminGroup String @map("admin_group")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, adminGroup])
+  @@map("admin_group_member")
+}
+
+model MfaCredential {
+  id              String    @id @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  type            String    @default("TOTP")
+  // AES-256-GCM: 12-byte IV, 16-byte tag, ciphertext.
+  secretEncrypted Bytes     @map("secret_encrypted")
+  // Null until the person has entered a first valid code.
+  confirmedAt     DateTime? @map("confirmed_at") @db.Timestamptz(3)
+  // Newest 30-second step already accepted: a code is never accepted twice.
+  lastUsedStep    Int?      @map("last_used_step")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type])
+  @@map("mfa_credential")
+}
+
+model RecoveryCode {
+  id       String    @id @db.Uuid
+  userId   String    @map("user_id") @db.Uuid
+  codeHash String    @map("code_hash")
+  usedAt   DateTime? @map("used_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("recovery_code")
 }
 
 model Session {

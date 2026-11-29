@@ -36,7 +36,7 @@ describe('access tokens (ADR-0012)', () => {
       roles: ['CUSTOMER'],
     });
     expect(payload.exp - payload.iat).toBe(900);
-    expect(await tokens.verify(jwt)).toEqual(claims);
+    expect(await tokens.verify(jwt)).toEqual({ ...claims, groups: [] });
   });
 
   it('puts the operator id in opr for operator roles only', async () => {
@@ -45,6 +45,22 @@ describe('access tokens (ADR-0012)', () => {
     expect(
       JSON.parse(Buffer.from(jwt.split('.')[1] ?? '', 'base64url').toString()),
     ).toMatchObject({ opr: 'op-1' });
+  });
+
+  it('carries admin groups and the operator id through sign and verify', async () => {
+    const tokens = await service();
+    const jwt = await tokens.sign({
+      ...claims,
+      audience: 'fleetos-admin',
+      roles: ['PLATFORM_ADMIN'],
+      groups: ['SUPPORT', 'FINANCE'],
+    });
+    expect(await tokens.verify(jwt)).toMatchObject({
+      groups: ['SUPPORT', 'FINANCE'],
+    });
+    expect(
+      await tokens.verify(await tokens.sign({ ...claims, operatorId: 'op-1' })),
+    ).toMatchObject({ operatorId: 'op-1', groups: [] });
   });
 
   it('rejects a token signed by another key', async () => {

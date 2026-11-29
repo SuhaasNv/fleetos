@@ -28,7 +28,7 @@ export const ROUTES: Route[] = [
   identity('/v1/auth/google/callback', false, ['GET']),
   identity('/v1/auth/verify-email/resend', true),
   identity('/v1/auth/logout', true),
-  identity('/v1/auth/mfa/*', true),
+  identity('/v1/auth/mfa/*', false),
   identity('/v1/me', true, ['GET', 'PATCH']),
   identity('/v1/me/password', true),
   identity('/v1/me/sessions', true, ['GET', 'DELETE']),

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Headers,
   HttpCode,
   Get,
@@ -14,7 +15,11 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { ZodValidationPipe } from '@fleetos/nest-kit';
+import {
+  ZodValidationPipe,
+  getCorrelationId,
+  problem,
+} from '@fleetos/nest-kit';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { AccessGuard, Auth } from './access.guard';
@@ -22,6 +27,8 @@ import { AccountService } from './account.service';
 import { CONFIG, type Config } from './config';
 import { GoogleService } from './google.service';
 import { type Authenticated, AuthService } from './auth.service';
+import { MfaService } from './mfa.service';
+import { RequirePermission } from './permissions';
 import { RetryAfterInterceptor } from './retry-after';
 import {
   type LoginInput,
@@ -29,12 +36,16 @@ import {
   changePasswordSchema,
   forgotPasswordSchema,
   loginSchema,
+  mfaConfirmSchema,
+  mfaSetupSchema,
+  mfaVerifySchema,
   registerSchema,
   resetPasswordSchema,
+  sessionScopeSchema,
   updateProfileSchema,
   verifyEmailSchema,
 } from './schemas';
-import type { RequestMeta } from './session.service';
+import { type RequestMeta, SessionService } from './session.service';
 import {
   type AuthClaims,
   CLIENTS,
@@ -94,6 +105,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly google: GoogleService,
+    private readonly mfa: MfaService,
     @Inject(CONFIG) private readonly cfg: Config,
   ) {}
 
@@ -162,9 +174,61 @@ export class AuthController {
   async login(
     @Body(new ZodValidationPipe(loginSchema)) body: LoginInput,
     @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<void> {
+    const result = await this.auth.login(body, requestMeta(req));
+    if ('mfaToken' in result) {
+      // An admin has proven the password but has no session yet; the problem carries the token for the next step.
+      res
+        .status(401)
+        .type('application/problem+json')
+        .json({
+          type: `https://docs.fleetos.dev/errors/${result.code.toLowerCase().replaceAll('_', '-')}`,
+          title:
+            result.code === 'MFA_REQUIRED'
+              ? 'Verification code required'
+              : 'Set up your authenticator app',
+          status: 401,
+          code: result.code,
+          correlationId: getCorrelationId() ?? '',
+          errors: [],
+          mfaToken: result.mfaToken,
+        });
+      return;
+    }
+    res.json(sendSession(res, result));
+  }
+
+  @Post('mfa/setup')
+  @HttpCode(200)
+  setup(
+    @Body(new ZodValidationPipe(mfaSetupSchema)) body: { mfaToken: string },
+  ) {
+    return this.mfa.setup(body.mfaToken);
+  }
+
+  @Post('mfa/confirm')
+  @HttpCode(200)
+  confirm(
+    @Body(new ZodValidationPipe(mfaConfirmSchema))
+    body: { mfaToken: string; code: string },
+    @Req() req: Request,
+  ) {
+    return this.mfa.confirm(body.mfaToken, body.code, requestMeta(req));
+  }
+
+  @Post('mfa/verify')
+  @HttpCode(200)
+  async verify(
+    @Body(new ZodValidationPipe(mfaVerifySchema))
+    body: { mfaToken: string; code?: string; recoveryCode?: string },
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    return sendSession(res, await this.auth.login(body, requestMeta(req)));
+    return sendSession(
+      res,
+      await this.mfa.verify(body.mfaToken, body, requestMeta(req)),
+    );
   }
 
   @Post('refresh')
@@ -211,10 +275,13 @@ export class AuthController {
 }
 
 @Controller('v1/me')
-@UseGuards(AccessGuard)
+@RequirePermission('account:manage')
 @UseInterceptors(RetryAfterInterceptor)
 export class MeController {
-  constructor(private readonly account: AccountService) {}
+  constructor(
+    private readonly account: AccountService,
+    private readonly sessions: SessionService,
+  ) {}
 
   @Get()
   async get(
@@ -257,6 +324,35 @@ export class MeController {
       body.newPassword,
       requestMeta(req),
     );
+  }
+
+  @Get('sessions')
+  listSessions(@Auth() claims: AuthClaims) {
+    return this.sessions.listActive(claims.userId, claims.sid);
+  }
+
+  @Delete('sessions')
+  @HttpCode(204)
+  async revokeOthers(
+    @Auth() claims: AuthClaims,
+    @Query('scope', new ZodValidationPipe(sessionScopeSchema)) scope: 'others',
+  ): Promise<void> {
+    await this.sessions.revokeOthers(claims.userId, claims.sid, scope);
+  }
+
+  @Delete('sessions/:id')
+  @HttpCode(204)
+  async revokeSession(
+    @Auth() claims: AuthClaims,
+    @Param('id') id: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    // Anything that is not one of the caller's own sessions, even a malformed id, is a 404.
+    if (!z.uuid().safeParse(id).success) {
+      throw problem('NOT_FOUND', 404, 'Session not found');
+    }
+    const client = await this.sessions.revokeOwn(claims.userId, id);
+    if (id === claims.sid) res.clearCookie(cookieName(client), cookieOptions);
   }
 }
 

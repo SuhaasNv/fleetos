@@ -12,11 +12,18 @@ import {
   forgotPasswordSchema,
   loginResponseSchema,
   loginSchema,
+  mfaConfirmSchema,
+  mfaSetupResponseSchema,
+  mfaSetupSchema,
+  mfaVerifySchema,
   profileSchema,
   providersSchema,
   registerSchema,
   registeredUserSchema,
+  recoveryCodesSchema,
   resetPasswordSchema,
+  sessionScopeSchema,
+  sessionsSchema,
   updateProfileSchema,
   verifyEmailSchema,
 } from '../src/schemas';
@@ -101,13 +108,64 @@ registry.registerPath({
       ...json(loginResponseSchema),
     },
     401: problemResponse(
-      'INVALID_CREDENTIALS (same for unknown email and wrong password)',
+      'INVALID_CREDENTIALS (same for unknown email and wrong password); for client admin also MFA_REQUIRED or MFA_SETUP_REQUIRED, whose problem body adds mfaToken (single use, 5 minutes) and no session is created',
     ),
     403: problemResponse(
       'FORBIDDEN (suspended, or the roles do not allow this client)',
     ),
     429: problemResponse('SIGN_IN_BLOCKED or RATE_LIMITED, with Retry-After'),
     503: problemResponse('BUSY (too many password hashes in progress)'),
+  },
+});
+const mfaProblems = {
+  401: problemResponse(
+    'MFA_TOKEN_INVALID (unknown, expired or used mfaToken) or INVALID_MFA_CODE',
+  ),
+  422: problemResponse('VALIDATION_FAILED'),
+  429: problemResponse('SIGN_IN_BLOCKED, with Retry-After'),
+};
+registry.registerPath({
+  method: 'post',
+  path: '/v1/auth/mfa/setup',
+  summary:
+    'Admin MFA: start authenticator setup (needs the mfaToken from MFA_SETUP_REQUIRED)',
+  request: { body: { required: true, ...json(mfaSetupSchema) } },
+  responses: {
+    200: {
+      description: 'otpauth URI (for a QR code) and the secret in base32',
+      ...json(mfaSetupResponseSchema),
+    },
+    401: mfaProblems[401],
+    422: mfaProblems[422],
+  },
+});
+registry.registerPath({
+  method: 'post',
+  path: '/v1/auth/mfa/confirm',
+  summary:
+    'Admin MFA: confirm the first code; returns the 10 recovery codes once, then sign in again',
+  request: { body: { required: true, ...json(mfaConfirmSchema) } },
+  responses: {
+    200: { description: 'Recovery codes', ...json(recoveryCodesSchema) },
+    401: mfaProblems[401],
+    409: problemResponse('MFA_SETUP_NOT_STARTED'),
+    422: mfaProblems[422],
+    429: mfaProblems[429],
+  },
+});
+registry.registerPath({
+  method: 'post',
+  path: '/v1/auth/mfa/verify',
+  summary:
+    'Admin MFA: finish sign-in with an authenticator code or a recovery code; sets fos_rt_admin',
+  request: { body: { required: true, ...json(mfaVerifySchema) } },
+  responses: {
+    200: {
+      description: 'Signed in',
+      headers: { 'Set-Cookie': refreshCookie },
+      ...json(loginResponseSchema),
+    },
+    ...mfaProblems,
   },
 });
 registry.registerPath({
@@ -232,8 +290,44 @@ registry.registerPath({
     204: { description: 'Password changed' },
     401: problemResponse('UNAUTHENTICATED'),
     422: problemResponse(
-      'VALIDATION_FAILED (including a wrong current password)',
+      'VALIDATION_FAILED (including a wrong current password, which counts toward the sign-in throttle)',
     ),
+    429: problemResponse('SIGN_IN_BLOCKED, with Retry-After'),
+  },
+});
+registry.registerPath({
+  method: 'get',
+  path: '/v1/me/sessions',
+  summary: 'Your active sessions, newest first',
+  security: secured,
+  responses: {
+    200: { description: 'Sessions', ...json(sessionsSchema) },
+    401: problemResponse('UNAUTHENTICATED'),
+  },
+});
+registry.registerPath({
+  method: 'delete',
+  path: '/v1/me/sessions/{id}',
+  summary:
+    'Sign out one of your sessions; ending the current one also clears the cookie',
+  security: secured,
+  request: { params: z.object({ id: z.uuid() }) },
+  responses: {
+    204: { description: 'Session ended' },
+    401: problemResponse('UNAUTHENTICATED'),
+    404: problemResponse('NOT_FOUND (also for another user session)'),
+  },
+});
+registry.registerPath({
+  method: 'delete',
+  path: '/v1/me/sessions',
+  summary: 'Sign out of every session except the current one',
+  security: secured,
+  request: { query: z.object({ scope: sessionScopeSchema }) },
+  responses: {
+    204: { description: 'Other sessions ended' },
+    401: problemResponse('UNAUTHENTICATED'),
+    422: problemResponse('VALIDATION_FAILED (scope must be others)'),
   },
 });
 registry.registerPath({

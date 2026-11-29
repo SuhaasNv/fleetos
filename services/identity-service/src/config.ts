@@ -16,6 +16,17 @@ const schema = z
       (v) => (v === '' ? undefined : v),
       z.string().min(1).optional(),
     ),
+    // 32 random bytes, base64 (`openssl rand -base64 32`): encrypts MFA secrets at rest.
+    // Optional in development (a temporary key is generated); required in production.
+    MFA_ENCRYPTION_KEY: z.preprocess(
+      (v) => (v === '' ? undefined : v),
+      z
+        .string()
+        .refine((v) => Buffer.from(v, 'base64').length === 32, {
+          message: 'must be 32 bytes, base64-encoded',
+        })
+        .optional(),
+    ),
     // Google sign-in (ADR-0021). Off unless both the client ID and the secret are set.
     GOOGLE_CLIENT_ID: z.preprocess(
       (v) => (v === '' ? undefined : v),
@@ -51,6 +62,10 @@ const schema = z
   })
   .refine((c) => c.NODE_ENV !== 'production' || c.JWT_PRIVATE_KEY, {
     path: ['JWT_PRIVATE_KEY'],
+    message: 'required in production',
+  })
+  .refine((c) => c.NODE_ENV !== 'production' || c.MFA_ENCRYPTION_KEY, {
+    path: ['MFA_ENCRYPTION_KEY'],
     message: 'required in production',
   });
 
