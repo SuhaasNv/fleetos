@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { api } from '../api/client';
 import { AuthCard } from '../components/AuthLayout';
 import { errorMessage } from '../components/form';
-import { AlertIcon, CheckIcon, SpinnerIcon } from '../components/icons';
+import { SpinnerIcon } from '../components/icons';
 
 /** Reads ?token= and verifies it once on load; shows one centred result state. */
 export function VerifyEmail() {
@@ -40,7 +40,6 @@ export function VerifyEmail() {
       <AuthCard
         title="Email verified"
         subtitle="Your account is ready. You can now book cars on FleetOS."
-        icon={<CheckIcon />}
         tone="success"
       >
         <p className="sr-only" role="status">
@@ -54,7 +53,7 @@ export function VerifyEmail() {
   }
 
   return (
-    <AuthCard title="This link didn't work" icon={<AlertIcon />} tone="danger">
+    <AuthCard title="This link didn't work" tone="danger">
       <p className="auth-text" role="alert">
         {token
           ? errorMessage(verify.error)

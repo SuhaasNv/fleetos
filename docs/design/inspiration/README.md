@@ -20,6 +20,8 @@ Save the images in this folder with these names so the notes below line up:
 | `05-wrennall-haulage.jpg` | "Wrennall Brothers" haulage site, red and black with torn-paper edges |
 | `signin-sky-card-ebolt.jpg` | "Ebolt" sign-in card on a pale sky background (saved 2026-11-29, [pin source](https://i.pinimg.com/736x/16/93/bb/1693bb9d42cd16161f3069ea9af85eee.jpg)) |
 | `signin-split-dark-uisocial.jpg` | "UISOCIAL" split sign-in: image panel left, form with Google button right (saved 2026-11-29, [pin source](https://i.pinimg.com/originals/bd/0b/bf/bd0bbf74f1f7f49b75fdda9a54b11c4b.jpg)) |
+| `success-seal-badge-sheet.png` | Success bottom sheet: a scalloped ("seal") badge in light green with a dark green check, short title, one line, dark full-width button (shared in chat 2026-11-30) |
+| `success-glow-all-set.png` | "All set" screen: small green check badge on a soft radial green glow, title and two short lines, one button (shared in chat 2026-11-30) |
 | *(not found)* | Orange "Create an account" card with a testimonial panel; shared in chat on 2026-11-29, not found on Pinterest |
 
 ## What to take from each
@@ -71,3 +73,6 @@ The chosen option becomes the design tokens in Sprint 2 and the shared component
 - **UISOCIAL split**: an image panel beside the form, "Login with Google" as a full-width outline button above the primary action. For FleetOS on wide screens, a car cutout can sit in a side panel; the form keeps one column.
 - **Orange create-account** (not saved): a calm, wide sign-up card with the form on the left and a visual on the right. Its testimonial and statistics are invented marketing copy; FleetOS does not copy that.
 
+### Success-state references (2026-11-30)
+- **Seal badge**: a large scalloped badge (light green fill, dark green check) instead of a small square tile, so success reads at a glance. FleetOS uses it for result screens such as "Email verified", in its own success green (#1F6B3A on light green).
+- **Glow**: a soft radial green light behind the badge and a calm, centred title with one or two short lines and a single action.

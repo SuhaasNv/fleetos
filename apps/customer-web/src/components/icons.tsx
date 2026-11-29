@@ -34,24 +34,6 @@ export function SignInIcon({ className }: IconProps) {
   );
 }
 
-export function CheckIcon({ className }: IconProps) {
-  return (
-    <Stroke className={className}>
-      <path d="M20 6 9 17l-5-5" />
-    </Stroke>
-  );
-}
-
-export function AlertIcon({ className }: IconProps) {
-  return (
-    <Stroke className={className}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 8v4" />
-      <path d="M12 16h.01" />
-    </Stroke>
-  );
-}
-
 export function SpinnerIcon({ className }: IconProps) {
   return (
     <Stroke className={className}>
