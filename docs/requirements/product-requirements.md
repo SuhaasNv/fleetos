@@ -46,49 +46,30 @@ Scope-shaping decisions PD-01 to PD-08 are in [product scope](../product/06-prod
 
 ## 5. Epics and features
 
-Epics are tracked in Notion (see [ways of working](../project/ways-of-working.md)). Each epic lists its main user stories; full stories with acceptance criteria live in the Notion backlog.
+Epics are tracked in Notion (see [ways of working](../project/ways-of-working.md)). User stories, their acceptance criteria and their status live only in the [Notion backlog](https://app.notion.com/p/426339c78c338120b739ee56979f2126), linked to these epics; this section keeps each epic's goal and requirement IDs.
 
 ### E1. Accounts and access (Sprint 3)
 Goal: secure self-service accounts and role-based access for all user types.
-- As a guest, I want to register and verify my email so that I can book cars.
-- As a user, I want to sign in and stay signed in safely so that I do not re-enter my password constantly.
-- As a user, I want to reset a forgotten password so that I can get back into my account.
-- As a user, I want to see and end my active sessions so that I can secure my account if a device is lost.
 - Requirements: FR-IAM-001 to 016, FR-NTF-005, 006, 009, NFR-SEC-001 to 004.
 
 ### E2. Fleet management (Sprint 4)
 Goal: operators keep their fleet data accurate without help.
-- As an operator admin, I want to add a vehicle with photos and a rate so that customers can book it.
-- As an operator admin, I want to manage my locations and their opening hours so that pickups happen when we are open.
-- As an operator admin, I want to schedule maintenance so that cars in the workshop are not booked.
-- As an operator admin, I want to invite counter staff with limited access so that they can do handovers without changing prices.
 - Requirements: FR-FLT-001 to 017, FR-IAM-014, FR-ADM-004, FR-OPS-009.
 
 ### E3. Discovery and pricing (Sprint 5)
 Goal: customers find a car that is really available and know the full price.
-- As a customer, I want to search by location and dates so that I only see cars I can actually rent.
-- As a customer, I want to filter and sort results so that I find the right car quickly.
-- As a customer, I want to see a price breakdown so that there are no surprises at checkout.
 - Requirements: FR-AVL-001 to 007, FR-PRC-001 to 004.
 
 ### E4. Booking engine (Sprint 6)
 Goal: correct bookings under any concurrency.
-- As a customer, I want to reserve a car for 15 minutes while I pay so that nobody takes it mid-checkout.
-- As a customer, I want a clear message if someone else booked the car first so that I can pick another.
-- As the business, I want unpaid holds released automatically so that cars do not sit blocked.
 - Requirements: FR-BKG-001 to 005, 009, 013 to 015, 020, FR-AVL-002, FR-PRC-002, FR-FLT-015, F-01.
 
 ### E5. Payments and refunds (Sprint 7)
 Goal: money is always right.
-- As a customer, I want to pay once and never be charged twice, even if I click twice or my connection drops.
-- As a customer, I want my refund processed automatically when I cancel.
-- As the business, I want every paid booking reconciled so that no payment is left without a booking or a refund.
 - Requirements: FR-PAY-001 to 009, 013, 015, FR-BKG-006 to 008, 010 to 012, 019, F-02, F-03, F-06, F-08, F-09.
 
 ### E6. Notifications (Sprints 3 and 7)
 Goal: customers and staff are told about every change that matters, and message failures harm nothing else.
-- As a customer, I want a confirmation email with everything I need at pickup.
-- As a customer, I want emails when my booking is cancelled or refunded.
 - Requirements: FR-NTF-001 to 013, F-07.
 
 ### E7. Customer application (Sprint 8)
@@ -98,20 +79,13 @@ Goal: a polished, phone-first marketplace experience.
 
 ### E8. Operator dashboard (Sprint 9)
 Goal: run the counter and understand the fleet.
-- As counter staff, I want today's pickups and returns for my location so that I can prepare.
-- As counter staff, I want to record pickups, returns and no-shows in one step.
-- As an operator admin, I want utilisation and revenue figures so that I can size my fleet.
 - Requirements: FR-OPS-001 to 007, FR-BKG-016 to 018.
 
 ### E9. Admin dashboard (Sprint 9)
 Goal: operate the marketplace and resolve issues from one place. Full specification: [admin dashboard requirements](admin-dashboard.md) (permission groups, mandatory MFA, step-up authentication, 13 modules, experience requirements).
-- As an admin, I want a booking timeline so that I can explain any booking's history.
-- As an admin, I want a refund queue so that review requests and failed refunds are handled.
-- As an admin, I want to search the audit log so that I can investigate disputes and incidents.
 - Requirements: FR-ADM-001 to 015, FR-PAY-012, 014, FR-NTF-012.
 
 ### E10. Reviews (Sprint 8; hiding reviews in Sprint 9)
-- As a customer who rented a car, I want to rate it so that others can choose well.
 - Requirements: FR-REV-001 to 004.
 
 ### E11. Platform foundation and DevOps (Sprints 2 and 10)
@@ -125,10 +99,6 @@ Security review, ZAP scan, DR drill, performance work, walkthrough. Requirements
 
 ### E14. AI assistant (Sprints 8, 9 and 11)
 Goal: make each user's task shorter. A grounded assistant in each app that uses FleetOS APIs with the user's own permissions and never acts without a confirmation tap.
-- As a customer, I want to describe the car I need in one sentence so that I get the right results without setting filters.
-- As a customer, I want to ask "what if I cancel?" and get the exact refund so that I can decide quickly.
-- As a customer, I want to reach a person at any moment so that the assistant never traps me.
-- As an admin, I want a plain-language summary of a booking's history so that I can answer a ticket in minutes.
 - Requirements and the full use-case list: [AI assistant](ai-assistant.md).
 
 ## 6. Experience principles

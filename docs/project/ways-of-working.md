@@ -18,6 +18,8 @@
 
 **Rule against duplication**: a user story's text and acceptance criteria live only in Notion. Repository documents refer to requirement IDs (FR-..., NFR-...) and Notion stories refer to the same IDs, so either side can be traced to the other without copying.
 
+**Status lives in Notion** (owner decision, 2026-11-29): story and task progress is updated in the Notion backlog, not in markdown. Sprint files in `docs/project/` keep the goal, verification evidence, review and retrospective. Every project document is also copied into the Notion **Documents** database; the repository stays the versioned source, and a changed document is re-synced to Notion in the same change.
+
 ## 2. Notion structure
 
 | Database | Key properties |

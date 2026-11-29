@@ -19,36 +19,11 @@
 
 Part B is built by builder agents in separate git worktrees, each owning its own files, after G2. Creating the GitHub repository and every push needs the owner's yes at the time.
 
-## Backlog (Part A)
+## Backlog
 
-| # | Item | Document | Status |
-|---|---|---|---|
-| A1 | System context (C4 level 1) | [01-system-context.md](../architecture/01-system-context.md) | Draft |
-| A2 | Containers (C4 level 2) | [02-containers.md](../architecture/02-containers.md) | Draft |
-| A3 | Service boundaries, data ownership, communication rules | [03-service-boundaries.md](../architecture/03-service-boundaries.md) | Draft |
-| A4 | ADRs: process, microservices, NestJS, PostgreSQL and database per service, booking concurrency, outbox, saga | [docs/adr/](../adr/README.md) | Draft (first batch) |
-| A5 | ADRs 0008 to 0019: Redpanda and events, Redis, ORM, monorepo tooling, auth tokens, Compose locally, DigitalOcean Kubernetes, GitOps, secrets, ingress, assistant service, read models | [docs/adr/](../adr/README.md) | Draft |
-| A6 | Component diagrams per service (C4 level 3) | [07-components.md](../architecture/07-components.md) | Draft |
-| A7 | Database ERDs per service | [04-data-model.md](../architecture/04-data-model.md) | Draft |
-| A8 | API contracts: conventions, endpoint catalogue, OpenAPI drafts for booking and payment | [docs/api/](../api/README.md) | Draft |
-| A9 | Event contracts (catalogue, schemas, consumer obligations) | [05-events.md](../architecture/05-events.md) | Draft |
-| A10 | Sequence diagrams: reserve, pay and confirm, late payment, cancel and refund, maintenance block | [06-sequences.md](../architecture/06-sequences.md) | Draft |
-| A11 | STRIDE threat model, first version | [threat-model.md](../security/threat-model.md) | Draft |
-| A12 | Design tokens from direction H Navy Studio | [tokens.md](../design/tokens.md), [tokens.json](../design/tokens.json) | Draft |
+The sprint backlog and each item's status are in Notion: [Sprint 2](https://app.notion.com/p/426339c78c338128ab9fda2b99dfab54). Part A produced the architecture documents listed in the [ADR index](../adr/README.md) and `docs/architecture/`; Part B produced the monorepo, Compose profiles, CI, Terraform, Helm and GitHub environments.
 
-## Backlog (Part B, after G2)
-
-| # | Item | Status |
-|---|---|---|
-| B1 | Local git repository, `.gitignore`, `.editorconfig`; public GitHub repository `fleetos` (owner's yes to create and push) | Done 2026-11-29: [SuhaasNv/fleetos](https://github.com/SuhaasNv/fleetos), public |
-| B2 | pnpm workspace and task runner; package layout from the brief (`apps/`, `services/`, `packages/`, `infrastructure/`, `tests/`) | Done: pnpm + Turborepo, `packages/config-typescript`, `packages/config-eslint`, empty `services/identity-service` with `GET /health` |
-| B3 | Docker Compose with profiles `core`, `messaging`, `observability`, `full`; one PostgreSQL with a database and user per service; ARM64 images; measured memory use | Done: [infrastructure/docker](../../infrastructure/docker/README.md); idle memory 45 / 166 / 197 MiB |
-| B4 | CI: format, lint, type check, unit tests, commit-title check, secret scanning, on an empty service | Done; on GitHub the `checks` job passed on the first push; `secret-scan` failed on that push only (gitleaks-action cannot diff from the root commit), local gitleaks found no leaks |
-| B5 | Terraform skeleton for DigitalOcean (no apply until the owner approves the Sprint 3 cluster) | Done: [infrastructure/terraform](../../infrastructure/terraform/README.md); validated, never applied |
-| B6 | Helm chart skeleton and `deploy/envs/` layout | Done: [chart](../../infrastructure/helm/fleetos-service/README.md), [deploy/envs](../../deploy/envs/README.md), Argo CD ApplicationSet |
-| B7 | GitHub environments `dev`, `staging`, `production` with protection rules | Done 2026-11-29: `dev` deploys from `main` only; `staging` and `production` deploy from `main` only and need the owner's approval (required reviewer SuhaasNv). Environment secrets are added when Sprint 3 needs them |
-
-### Part B verification (2026-11-29, local)
+## Part B verification (2026-11-29, local)
 
 - `pnpm format:check`, `lint`, `typecheck`, `test` (1 of 1), `build` and the dependency-rule check pass; commitlint rejects `wip:` and accepts `feat(identity):`; actionlint passes on both workflows.
 - `docker compose --profile core up` starts PostgreSQL, Redis and Mailpit healthy; the `identity` user is refused on `booking_db`. Messaging and observability profiles were checked by the builder (Redpanda cluster info, Grafana data sources, Prometheus ready).
