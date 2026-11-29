@@ -1,0 +1,588 @@
+openapi: 3.1.0
+info:
+  title: FleetOS Identity Service
+  version: 0.1.0
+  description: Public paths are served through the gateway. Errors are RFC 9457
+    problem details.
+servers:
+  - url: http://localhost:4001
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Problem:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+        detail:
+          type: string
+        correlationId:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              code:
+                type: string
+              message:
+                type: string
+            required:
+              - field
+              - code
+              - message
+      required:
+        - type
+        - title
+        - status
+        - code
+        - correlationId
+        - errors
+  parameters: {}
+paths:
+  /v1/auth/register:
+    post:
+      summary: Create a customer account and send the verification email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+                  minLength: 15
+                  maxLength: 128
+                fullName:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                acceptTerms:
+                  type: boolean
+                  enum:
+                    - true
+              required:
+                - email
+                - password
+                - fullName
+                - acceptTerms
+      responses:
+        '201':
+          description: Account created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  email:
+                    type: string
+                  fullName:
+                    type: string
+                  emailVerified:
+                    type: boolean
+                    enum:
+                      - false
+                required:
+                  - id
+                  - email
+                  - fullName
+                  - emailVerified
+        '409':
+          description: EMAIL_TAKEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED (password rules, FR-IAM-010)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/verify-email:
+    post:
+      summary: Use an email verification token (single use, 24 hours)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  minLength: 20
+                  maxLength: 200
+              required:
+                - token
+      responses:
+        '204':
+          description: Email verified
+        '400':
+          description: TOKEN_INVALID
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/verify-email/resend:
+    post:
+      summary: Send a new verification link (3 per hour per user)
+      security: &a2
+        - bearerAuth: []
+      responses:
+        '202':
+          description: Accepted
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: RATE_LIMITED, with Retry-After
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/login:
+    post:
+      summary: Sign in; sets the refresh cookie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+                  minLength: 1
+                  maxLength: 1024
+                client:
+                  type: string
+                  enum:
+                    - web
+                    - fleet
+                    - admin
+              required:
+                - email
+                - password
+                - client
+      responses:
+        '200':
+          description: Signed in
+          headers:
+            Set-Cookie: &a1
+              description:
+                'Refresh token cookie fos_rt_web, fos_rt_fleet or fos_rt_admin:
+                HttpOnly, Secure, SameSite=Strict, Path=/v1/auth/refresh.'
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken:
+                    type: string
+                  tokenType:
+                    type: string
+                    enum:
+                      - Bearer
+                  expiresIn:
+                    type: number
+                    enum:
+                      - 900
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      email:
+                        type: string
+                      fullName:
+                        type: string
+                      emailVerified:
+                        type: boolean
+                      roles:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                      - id
+                      - email
+                      - fullName
+                      - emailVerified
+                      - roles
+                required:
+                  - accessToken
+                  - tokenType
+                  - expiresIn
+                  - user
+        '401':
+          description: INVALID_CREDENTIALS (same for unknown email and wrong password)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN (suspended, or the roles do not allow this client)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: SIGN_IN_BLOCKED or RATE_LIMITED, with Retry-After
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: BUSY (too many password hashes in progress)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/refresh:
+    post:
+      summary: Rotate the refresh token (cookie only) and issue a new access token
+      responses:
+        '200':
+          description: New access token and a new cookie
+          headers:
+            Set-Cookie: *a1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken:
+                    type: string
+                  tokenType:
+                    type: string
+                    enum:
+                      - Bearer
+                  expiresIn:
+                    type: number
+                    enum:
+                      - 900
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      email:
+                        type: string
+                      fullName:
+                        type: string
+                      emailVerified:
+                        type: boolean
+                      roles:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                      - id
+                      - email
+                      - fullName
+                      - emailVerified
+                      - roles
+                required:
+                  - accessToken
+                  - tokenType
+                  - expiresIn
+                  - user
+        '401':
+          description: UNAUTHENTICATED (missing, expired, revoked or reused)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/logout:
+    post:
+      summary: Revoke the current session and clear the cookie
+      security: *a2
+      responses:
+        '204':
+          description: Signed out
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/password/forgot:
+    post:
+      summary: Request a reset link; always 202 whether or not the email has an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+              required:
+                - email
+      responses:
+        '202':
+          description: Accepted
+  /v1/auth/password/reset:
+    post:
+      summary:
+        Set a new password with a reset token (single use, 30 minutes); signs
+        out everywhere
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  minLength: 20
+                  maxLength: 200
+                newPassword:
+                  type: string
+                  minLength: 15
+                  maxLength: 128
+              required:
+                - token
+                - newPassword
+      responses:
+        '204':
+          description: Password changed
+        '400':
+          description: TOKEN_INVALID
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/me:
+    get:
+      summary: The signed-in user
+      security: *a2
+      responses:
+        '200':
+          description: Profile, with ETag "v<version>"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  email:
+                    type: string
+                  fullName:
+                    type: string
+                  emailVerified:
+                    type: boolean
+                  roles:
+                    type: array
+                    items:
+                      type: string
+                  phone:
+                    type:
+                      - string
+                      - 'null'
+                required:
+                  - id
+                  - email
+                  - fullName
+                  - emailVerified
+                  - roles
+                  - phone
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    patch:
+      summary: Change name or phone (optional If-Match)
+      security: *a2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fullName:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                phone:
+                  type:
+                    - string
+                    - 'null'
+                  pattern: ^\+?[0-9 ()-]{6,20}$
+      responses:
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  email:
+                    type: string
+                  fullName:
+                    type: string
+                  emailVerified:
+                    type: boolean
+                  roles:
+                    type: array
+                    items:
+                      type: string
+                  phone:
+                    type:
+                      - string
+                      - 'null'
+                required:
+                  - id
+                  - email
+                  - fullName
+                  - emailVerified
+                  - roles
+                  - phone
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '412':
+          description: PRECONDITION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/me/password:
+    post:
+      summary: Change password; other sessions are revoked and a security email is sent
+      security: *a2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                currentPassword:
+                  type: string
+                  minLength: 1
+                  maxLength: 1024
+                newPassword:
+                  type: string
+                  minLength: 15
+                  maxLength: 128
+              required:
+                - currentPassword
+                - newPassword
+      responses:
+        '204':
+          description: Password changed
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED (including a wrong current password)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /.well-known/jwks.json:
+    get:
+      summary: Public signing keys (ES256) for verifying access tokens
+      responses:
+        '200':
+          description: JWK set
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  keys:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: {}
+                required:
+                  - keys
+  /internal/v1/users/{id}/contact:
+    get:
+      summary: 'Internal: where to send email to a user (never routed by the gateway)'
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        '200':
+          description: Contact
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  email:
+                    type: string
+                  fullName:
+                    type: string
+                required:
+                  - email
+                  - fullName
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+webhooks: {}

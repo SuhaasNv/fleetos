@@ -1,5 +1,57 @@
-import { Module } from '@nestjs/common';
-import { NestKitModule } from '@fleetos/nest-kit';
+import { Module, type OnModuleInit } from '@nestjs/common';
+import { HealthService, NestKitModule } from '@fleetos/nest-kit';
+import { AccessGuard } from './access.guard';
+import { AccountService } from './account.service';
+import { AuditService } from './audit.service';
+import {
+  AuthController,
+  InternalController,
+  JwksController,
+  MeController,
+} from './auth.controller';
+import { AuthService } from './auth.service';
+import { configProvider } from './config';
+import { EmailService } from './email.service';
+import { PrismaService, RedisService } from './infra';
+import { PasswordService } from './password.service';
+import { RetryAfterInterceptor } from './retry-after';
+import { SessionService } from './session.service';
+import { ThrottleService } from './throttle.service';
+import { TokenService } from './token.service';
 
-@Module({ imports: [NestKitModule] })
-export class AppModule {}
+@Module({
+  imports: [NestKitModule],
+  controllers: [
+    AuthController,
+    MeController,
+    InternalController,
+    JwksController,
+  ],
+  providers: [
+    configProvider,
+    PrismaService,
+    RedisService,
+    PasswordService,
+    TokenService,
+    SessionService,
+    ThrottleService,
+    EmailService,
+    AuditService,
+    AuthService,
+    AccountService,
+    AccessGuard,
+    RetryAfterInterceptor,
+  ],
+})
+export class AppModule implements OnModuleInit {
+  constructor(
+    private readonly health: HealthService,
+    private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
+  ) {}
+
+  onModuleInit(): void {
+    this.health.register('database', () => this.prisma.$queryRaw`SELECT 1`);
+    this.health.register('redis', () => this.redis.ping());
+  }
+}
