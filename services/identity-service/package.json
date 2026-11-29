@@ -3,21 +3,34 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "nest build",
+    "generate": "prisma generate",
+    "postinstall": "pnpm run generate",
+    "build": "pnpm run generate && nest build",
     "dev": "nest start --watch",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest",
+    "migrate": "prisma migrate deploy",
+    "openapi": "tsx scripts/openapi.ts",
+    "bench:argon2": "node scripts/bench-argon2.mjs"
   },
   "dependencies": {
     "@fleetos/nest-kit": "workspace:*",
     "@nestjs/common": "^11.2.12",
     "@nestjs/core": "^11.2.12",
     "@nestjs/platform-express": "^11.2.12",
+    "@prisma/client": "6.19.3",
+    "argon2": "^0.45.2",
+    "ioredis": "^6.1.0",
+    "jose": "^6.2.18",
+    "password-blacklist": "^1.1.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "uuid": "^11.1.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@asteasolutions/zod-to-openapi": "^9.1.0",
     "@fleetos/config-eslint": "workspace:*",
     "@fleetos/config-typescript": "workspace:*",
     "@nestjs/cli": "^11.0.24",
@@ -25,12 +38,18 @@
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "eslint": "^9.39.5",
     "jest": "^30.5.2",
+    "pg": "^8.23.1",
+    "prettier": "^3.10.1",
+    "prisma": "6.19.3",
     "supertest": "^7.3.2",
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
-    "typescript": "~5.9.3"
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "yaml": "^2.9.1"
   }
 }
