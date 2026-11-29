@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Dates | Started 2026-11-28 (ahead of the planned 2026-12-14); ends 2026-12-25. About half capacity over the holidays |
-| Status | In progress: Part A complete (G2 approved 2026-11-28); Part B B2 to B6 done locally 2026-11-29; B1 and B7 done |
+| Dates | Started 2026-11-28 (ahead of the planned 2026-12-14); closed 2026-11-29 |
+| Status | Done. Part A approved at gate G2 (2026-11-28); Part B done and on GitHub (2026-11-29) |
 | Notion | FleetOS → Sprints → Sprint 2 |
 
 ## Sprint goal
@@ -30,6 +30,7 @@ The sprint backlog and each item's status are in Notion: [Sprint 2](https://app.
 - The identity-service image (262 MB) runs as uid 10001 with a read-only root filesystem and answers `/health`.
 - `terraform validate`, `helm lint` and `helm template` pass for dev, staging and prod values.
 - On GitHub (2026-11-29): CI `checks` passed on `main`; the infra workflow passed on Dependabot pull requests. Dependabot opened 8 pull requests on day one; the Nest 12 bumps fail tests.
+- Second push (2026-11-29): CI (`checks`, `secret-scan`) and infra (`terraform`, `helm`) green on `main`. Dependabot: three GitHub Actions bumps merged; the Nest 12, Nest CLI 12, ESLint 10 and `@types/node` 26 bumps closed and ignored (they fail tests, are unsupported by typescript-eslint, or do not match Node 24).
 - Not yet run: schema validation of rendered manifests, any cluster.
 
 ## Risks this sprint
@@ -37,10 +38,20 @@ The sprint backlog and each item's status are in Notion: [Sprint 2](https://app.
 - Holidays halve capacity (R-24): Part A comes first because it unblocks everything; Part B items B5 and B6 can slip to Sprint 3.
 - Architecture documents drifting from later code (R-09): every diagram names the requirement IDs it serves.
 
-## Sprint review
+## Sprint review (2026-11-29)
 
-*To be completed at the end of the sprint.*
+| Item | Result |
+|---|---|
+| Sprint goal met | Yes. Architecture approved at G2; the foundation runs: `docker compose --profile core up` starts the infrastructure and CI is green on GitHub for an empty service |
+| Demo | Core profile healthy with database isolation; identity-service image answers `/health` as non-root; CI and infra workflows green on `main`; GitHub environments with approval on staging and production |
+| Also delivered | Booked F logo kit, 14 car photos with cutouts in direction H, public repository, every document copied into Notion, stories and status moved to the Notion backlog |
+| Changes requested | Stories and status live in Notion, not markdown; every project document is present in Notion; the DigitalOcean cluster waits for a working MVP (ADJ-14) |
+| Gate G3 decision | **Deferred by the owner on 2026-11-29**: no cluster in Sprint 3. Cluster, Argo CD and hosted dev come in Sprint 10, after the MVP works locally |
 
 ## Retrospective
 
-*To be completed at the end of the sprint.*
+| Went well | Did not go well | One change for Sprint 3 |
+|---|---|---|
+| Three builder agents in separate worktrees with non-overlapping files merged without conflicts | The Mac's disk filled up mid-build and crashed Docker; work stopped until caches were cleared | Check free disk space (at least 10 GB) before any Docker work and prune build cache after it |
+| Running the real checks after merging caught integration gaps (worktrees seen by Prettier, no `.dockerignore`, formatting) | The first CI run failed the secret scan on the root commit, and Dependabot opened eight pull requests at once | Group Dependabot updates and ignore major versions that need a deliberate upgrade |
+| Owner decisions were fast and recorded the same day | Status was kept in markdown tables that duplicated Notion | Update status only in Notion; sprint files keep goal, evidence, review and retro |

@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Last updated | 2026-11-28 |
-| Current phase | Technical architecture (Sprint 2, part A), then foundation (part B) |
-| Current sprint | Sprint 2 (started 2026-11-28, ends 2026-12-25; half capacity over the holidays). Sprint 1 done |
-| Next gate | G3 before Sprint 3: approval to create the DigitalOcean cluster. **G2 approved 2026-11-28** |
-| Readiness level | Documentation only. No code, no environments, no git repository yet. |
+| Last updated | 2026-11-29 |
+| Current phase | Implementation: Sprint 3 (Identity and authentication) next |
+| Current sprint | Sprint 2 closed 2026-11-29 (review and retro in [Sprint 2](docs/project/sprint-02.md)). Sprints 1 and 2 done |
+| Next gate | G3 before Sprint 5 (broker). DigitalOcean cluster deferred to Sprint 10, after a working MVP (ADJ-14, owner decision 2026-11-29). **G2 approved 2026-11-28** |
+| Readiness level | Local development: monorepo, empty identity-service, Docker Compose profiles and CI green on GitHub. No hosted environment (cluster deferred to Sprint 10). |
 
 ## Completed
 
@@ -107,5 +107,4 @@ Architecture decisions (microservices, NestJS, database per service, Redpanda, R
 
 ## Next steps
 
-1. Decide on the 8 Dependabot pull requests (major bumps such as Nest 12 fail tests).
-2. Sprint 2 review and retrospective; gate G3 (cluster) before Sprint 3.
+1. Sprint 3 planning: Identity and authentication (E1), with the Notification minimum for verification and reset emails; all local on Docker Compose.

@@ -3,7 +3,8 @@
 | | |
 |---|---|
 | Status | v0.4, owner decision 2026-11-28: hosting on **DigitalOcean Kubernetes (DOKS)** in Singapore, replacing the earlier Railway plan |
-| Last updated | 2026-11-28 |
+| Last updated | 2026-11-29 |
+| Timing | Owner decision 2026-11-29 ([ADJ-14](../project/roadmap.md#3-adjustments-to-the-briefs-roadmap)): the cluster and hosted `dev` are created in Sprint 10, after a working MVP; until then all environments run locally on Docker Compose. Sections below that say Sprint 3 now mean Sprint 10 |
 | Related | [Delivery strategy](delivery-strategy.md) · [NFRs](../requirements/non-functional-requirements.md) · [Roadmap](../project/roadmap.md) · [Constraints](../requirements/constraints-and-assumptions.md) |
 
 FleetOS runs in three shared environments, **dev**, **staging** and **production**, on one DigitalOcean Kubernetes cluster in the Singapore region (SGP1). Around them sit each developer's **local** Docker Compose setup and an **ephemeral** full stack in CI for every pull request.
