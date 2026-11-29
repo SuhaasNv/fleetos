@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Dates | Started 2026-11-28 (ahead of the planned 2026-12-14); ends 2026-12-25. About half capacity over the holidays |
-| Status | In progress: Part A complete (G2 approved 2026-11-28); Part B B2 to B6 done locally 2026-11-29; B1 GitHub and B7 wait for the owner |
+| Status | In progress: Part A complete (G2 approved 2026-11-28); Part B B2 to B6 done locally 2026-11-29; B1 done (repository public); B7 waits for the owner |
 | Notion | FleetOS → Sprints → Sprint 2 |
 
 ## Sprint goal
@@ -40,10 +40,10 @@ Part B is built by builder agents in separate git worktrees, each owning its own
 
 | # | Item | Status |
 |---|---|---|
-| B1 | Local git repository, `.gitignore`, `.editorconfig`; public GitHub repository `fleetos` (owner's yes to create and push) | Local repository done; GitHub waits for the owner's yes |
+| B1 | Local git repository, `.gitignore`, `.editorconfig`; public GitHub repository `fleetos` (owner's yes to create and push) | Done 2026-11-29: [SuhaasNv/fleetos](https://github.com/SuhaasNv/fleetos), public |
 | B2 | pnpm workspace and task runner; package layout from the brief (`apps/`, `services/`, `packages/`, `infrastructure/`, `tests/`) | Done: pnpm + Turborepo, `packages/config-typescript`, `packages/config-eslint`, empty `services/identity-service` with `GET /health` |
 | B3 | Docker Compose with profiles `core`, `messaging`, `observability`, `full`; one PostgreSQL with a database and user per service; ARM64 images; measured memory use | Done: [infrastructure/docker](../../infrastructure/docker/README.md); idle memory 45 / 166 / 197 MiB |
-| B4 | CI: format, lint, type check, unit tests, commit-title check, secret scanning, on an empty service | Done locally (`.github/workflows/ci.yml`); first GitHub run after the repository exists |
+| B4 | CI: format, lint, type check, unit tests, commit-title check, secret scanning, on an empty service | Done; on GitHub the `checks` job passed on the first push; `secret-scan` failed on that push only (gitleaks-action cannot diff from the root commit), local gitleaks found no leaks |
 | B5 | Terraform skeleton for DigitalOcean (no apply until the owner approves the Sprint 3 cluster) | Done: [infrastructure/terraform](../../infrastructure/terraform/README.md); validated, never applied |
 | B6 | Helm chart skeleton and `deploy/envs/` layout | Done: [chart](../../infrastructure/helm/fleetos-service/README.md), [deploy/envs](../../deploy/envs/README.md), Argo CD ApplicationSet |
 | B7 | GitHub environments `dev`, `staging`, `production` with protection rules | Waits for the GitHub repository |
@@ -54,7 +54,8 @@ Part B is built by builder agents in separate git worktrees, each owning its own
 - `docker compose --profile core up` starts PostgreSQL, Redis and Mailpit healthy; the `identity` user is refused on `booking_db`. Messaging and observability profiles were checked by the builder (Redpanda cluster info, Grafana data sources, Prometheus ready).
 - The identity-service image (262 MB) runs as uid 10001 with a read-only root filesystem and answers `/health`.
 - `terraform validate`, `helm lint` and `helm template` pass for dev, staging and prod values.
-- Not yet run: the workflows on GitHub, schema validation of rendered manifests, any cluster.
+- On GitHub (2026-11-29): CI `checks` passed on `main`; the infra workflow passed on Dependabot pull requests. Dependabot opened 8 pull requests on day one; the Nest 12 bumps fail tests.
+- Not yet run: schema validation of rendered manifests, any cluster.
 
 ## Risks this sprint
 
