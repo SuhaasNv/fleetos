@@ -3,7 +3,7 @@ RUN corepack enable
 WORKDIR /repo
 COPY . .
 RUN pnpm install --frozen-lockfile \
- && pnpm --filter @fleetos/identity-service build \
+ && pnpm --filter @fleetos/identity-service... build \
  && pnpm --filter @fleetos/identity-service --prod deploy /out
 
 FROM node:24-alpine
