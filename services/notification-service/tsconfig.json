@@ -1,0 +1,5 @@
+{
+  "extends": "@fleetos/config-typescript/nestjs.json",
+  "compilerOptions": { "outDir": "dist", "rootDir": "." },
+  "include": ["src", "scripts", "test", "jest.config.ts"]
+}
