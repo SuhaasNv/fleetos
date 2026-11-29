@@ -1,7 +1,7 @@
 import { Inject, Injectable, type OnModuleDestroy } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { CONFIG, type Config } from './config';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '../generated/prisma';
 
 /** Database access. `?schema=x` in DATABASE_URL (used by tests) selects a schema; public stays on the path so citext resolves. */
 @Injectable()

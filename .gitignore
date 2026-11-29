@@ -30,3 +30,6 @@ crash.log
 
 # Claude Code worktrees
 .claude/worktrees/
+
+# Prisma clients, generated per service
+services/*/generated/

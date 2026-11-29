@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { getCorrelationId } from '@fleetos/nest-kit';
 import { v7 as uuidv7 } from 'uuid';
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '../generated/prisma';
 import { PrismaService } from './infra';
 
 export type AuditAction =
