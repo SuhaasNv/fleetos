@@ -11,6 +11,8 @@
   --action-primary-hover: #081631;
   --focus: #1d4ed8;
   --danger-fg: #a3261b;
+  --success-fg: #1f6b3a;
+  --success-bg: #e6f4ea;
   --danger-bg: #fbe9e7;
   --font-base: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --radius-control: 12px;

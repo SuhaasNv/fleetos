@@ -53,6 +53,60 @@
   border-color: rgba(255, 255, 255, 0.5);
 }
 
+/* Static fallback: the fourth ring only appears when it can move. */
+.arc-4 {
+  display: none;
+}
+
+/* Rings radiate slowly outward from behind the card and fade, one after
+   another (transform and opacity only). Reduced motion keeps the static arcs. */
+@media (prefers-reduced-motion: no-preference) {
+  .arc {
+    width: min(230vw, 1240px);
+    height: min(230vw, 1240px);
+    border-color: rgba(255, 255, 255, 0.95);
+    opacity: 0;
+    animation: radiate 16s linear infinite;
+    will-change: transform, opacity;
+  }
+
+  .arc-4 {
+    display: block;
+  }
+
+  .arc-1 {
+    animation-delay: 0s;
+  }
+
+  .arc-2 {
+    animation-delay: -4s;
+  }
+
+  .arc-3 {
+    animation-delay: -8s;
+  }
+
+  .arc-4 {
+    animation-delay: -12s;
+  }
+}
+
+@keyframes radiate {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+
+  15% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
 .auth-header {
   position: relative;
   z-index: 1;
@@ -116,7 +170,29 @@
 
 .auth-text,
 .auth-status {
+  margin: 0 0 16px;
+  color: var(--text-secondary);
   text-align: center;
+}
+
+.auth-hint {
+  font-size: 14px;
+}
+
+/* Result screens: a coloured tile, then centred text and one full-width action. */
+.auth-tile--success {
+  color: var(--success-fg);
+  background: var(--success-bg);
+}
+
+.auth-tile--danger {
+  color: var(--danger-fg);
+  background: var(--danger-bg);
+}
+
+.auth-card a.btn {
+  margin-top: 8px;
+  text-decoration: none;
 }
 
 .auth-alt {
@@ -241,5 +317,17 @@
     transition:
       background-color 150ms cubic-bezier(0.2, 0, 0, 1),
       color 150ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spin {
+    animation: spin 0.9s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }

@@ -10,6 +10,7 @@ export function AuthLayout() {
         <span className="arc arc-1" />
         <span className="arc arc-2" />
         <span className="arc arc-3" />
+        <span className="arc arc-4" />
       </div>
       <header className="auth-header">
         <Link to="/" className="logo-link" aria-label="FleetOS home">
@@ -33,6 +34,8 @@ interface AuthCardProps {
   subtitle?: string;
   /** Tile icon; defaults to the sign-in arrow. */
   icon?: ReactNode;
+  /** Colours the icon tile for a result screen. */
+  tone?: 'success' | 'danger';
   children: ReactNode;
   /** Line under the card, such as "New to FleetOS? Create an account". */
   footer?: ReactNode;
@@ -43,13 +46,16 @@ export function AuthCard({
   title,
   subtitle,
   icon,
+  tone,
   children,
   footer,
 }: AuthCardProps) {
   return (
     <>
       <section className="auth-card">
-        <div className="auth-tile">{icon ?? <SignInIcon />}</div>
+        <div className={tone ? `auth-tile auth-tile--${tone}` : 'auth-tile'}>
+          {icon ?? <SignInIcon />}
+        </div>
         <h1 className="auth-title">{title}</h1>
         {subtitle && <p className="auth-subtitle">{subtitle}</p>}
         {children}

@@ -246,6 +246,38 @@ describe('password reset', () => {
   });
 });
 
+describe('verify email', () => {
+  it('shows the verified state with a Continue button inside the card', async () => {
+    server.use(
+      http.post(
+        '/v1/auth/verify-email',
+        () => new HttpResponse(null, { status: 204 }),
+      ),
+    );
+    renderApp('/verify-email?token=abc');
+    expect(
+      await screen.findByRole('heading', { name: 'Email verified' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Continue' })).toHaveClass('btn');
+  });
+
+  it('shows why the link failed and a way back to sign in', async () => {
+    server.use(
+      http.post('/v1/auth/verify-email', () =>
+        problem(400, 'TOKEN_INVALID', 'This link is invalid or has expired'),
+      ),
+    );
+    renderApp('/verify-email?token=abc');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This link is invalid or has expired',
+    );
+    expect(screen.getByRole('link', { name: 'Go to sign in' })).toHaveAttribute(
+      'href',
+      '/sign-in',
+    );
+  });
+});
+
 describe('google sign-in', () => {
   it('hides the button when providers.google is false', async () => {
     renderApp('/sign-in');

@@ -37,3 +37,6 @@ services/*/generated/
 # Third-party inspiration screenshots: kept locally, not published
 docs/design/inspiration/*.jpg
 docs/design/inspiration/*.png
+
+# Playwright MCP output
+.playwright-mcp/
