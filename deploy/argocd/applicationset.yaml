@@ -21,14 +21,14 @@ spec:
     spec:
       project: default
       sources:
-        - repoURL: https://github.com/OWNER/fleetos.git # PLACEHOLDER: set the real repository
+        - repoURL: https://github.com/SuhaasNv/fleetos.git
           targetRevision: main
           path: infrastructure/helm/fleetos-service
           helm:
             releaseName: "{{ .service }}"
             valueFiles:
               - "$values/deploy/envs/{{ .env }}/{{ .service }}.yaml"
-        - repoURL: https://github.com/OWNER/fleetos.git # PLACEHOLDER: same repository
+        - repoURL: https://github.com/SuhaasNv/fleetos.git
           targetRevision: main
           ref: values
       destination:

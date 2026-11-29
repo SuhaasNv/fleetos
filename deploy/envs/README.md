@@ -10,9 +10,8 @@ The same image digest moves dev, then staging, then prod; only values differ.
 2. For staging and prod, CI opens a pull request that changes `image.digest` in `staging/` or `prod/`. Repository rules require the owner's review before merge.
 3. Argo CD syncs after merge. Rollback is `git revert` of the promotion commit.
 
-## Placeholders to replace
+## Placeholder to replace
 
-- `ghcr.io/OWNER/...` in each values file and `OWNER` in the ApplicationSet `repoURL`.
 - The all-zero `image.digest`, which is set by CI after the first image build (Sprint 3).
 
 ## Notes

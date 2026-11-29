@@ -107,5 +107,5 @@ Architecture decisions (microservices, NestJS, database per service, Redpanda, R
 
 ## Next steps
 
-1. Replace the `OWNER` placeholders with `SuhaasNv`; decide on the 8 Dependabot pull requests (major bumps such as Nest 12 fail tests).
+1. Decide on the 8 Dependabot pull requests (major bumps such as Nest 12 fail tests).
 2. Sprint 2 review and retrospective; gate G3 (cluster) before Sprint 3.

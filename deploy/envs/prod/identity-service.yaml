@@ -1,6 +1,6 @@
 # identity-service in prod. Promotion = pull request changing image.digest.
 image:
-  repository: ghcr.io/OWNER/fleetos/identity-service # TODO: replace OWNER
+  repository: ghcr.io/suhaasnv/fleetos/identity-service
   digest: sha256:0000000000000000000000000000000000000000000000000000000000000000 # PLACEHOLDER: replaced by CI
 port: 4001
 replicaCount: 2
