@@ -2,7 +2,9 @@ import { useMutation } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api/client';
+import { AuthCard } from '../components/AuthLayout';
 import { Field, FormError, fieldError } from '../components/form';
+import { MailIcon } from '../components/icons';
 
 export function ForgotPassword() {
   const navigate = useNavigate();
@@ -22,8 +24,11 @@ export function ForgotPassword() {
   }
 
   return (
-    <section className="card">
-      <h1>Reset your password</h1>
+    <AuthCard
+      title="Reset your password"
+      subtitle="We will email you a link to choose a new one."
+      footer={<Link to="/sign-in">Back to sign in</Link>}
+    >
       <form onSubmit={onSubmit} noValidate>
         <FormError error={error} />
         <Field
@@ -31,6 +36,7 @@ export function ForgotPassword() {
           name="email"
           type="email"
           autoComplete="email"
+          icon={<MailIcon />}
           required
           error={fieldError(error, 'email')}
         />
@@ -38,9 +44,6 @@ export function ForgotPassword() {
           {forgot.isPending ? 'Sending…' : 'Send reset link'}
         </button>
       </form>
-      <p className="alt">
-        <Link to="/sign-in">Back to sign in</Link>
-      </p>
-    </section>
+    </AuthCard>
   );
 }

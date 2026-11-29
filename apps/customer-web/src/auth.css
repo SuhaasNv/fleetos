@@ -1,0 +1,245 @@
+/* Auth screens: sky, arcs, centred card */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.auth-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: linear-gradient(180deg, #d3e2f2 0%, #e9eef4 48%, #ffffff 100%);
+}
+
+.auth-arcs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.arc {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.arc-1 {
+  width: min(130vw, 640px);
+  height: min(130vw, 640px);
+}
+
+.arc-2 {
+  width: min(170vw, 880px);
+  height: min(170vw, 880px);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.arc-3 {
+  width: min(210vw, 1120px);
+  height: min(210vw, 1120px);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.auth-header {
+  position: relative;
+  z-index: 1;
+  padding: 16px var(--gutter);
+}
+
+.auth-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px 56px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 28px clamp(20px, 6vw, 28px) 28px;
+  background: linear-gradient(180deg, #eaf2fb 0%, #ffffff 42%);
+  border-radius: 28px;
+  box-shadow:
+    0 1px 2px rgba(13, 33, 71, 0.05),
+    0 18px 48px rgba(13, 33, 71, 0.1);
+}
+
+.auth-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  color: var(--text-primary);
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow:
+    0 1px 2px rgba(13, 33, 71, 0.08),
+    0 6px 16px rgba(13, 33, 71, 0.1);
+}
+
+.auth-tile svg {
+  width: 24px;
+  height: 24px;
+}
+
+.auth-title {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.auth-subtitle {
+  margin: 0 0 24px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.auth-text,
+.auth-status {
+  text-align: center;
+}
+
+.auth-alt {
+  margin: 16px 0 0;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.auth-alt a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  font-weight: 500;
+}
+
+.auth-card .field {
+  margin-bottom: 12px;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input-wrap input {
+  padding-left: 44px;
+  background: #eef2f7;
+}
+
+.input-wrap input.has-toggle {
+  padding-right: 48px;
+}
+
+.input-wrap input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.input-icon,
+.input-toggle {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-muted);
+}
+
+.input-icon {
+  left: 0;
+  width: 44px;
+  pointer-events: none;
+}
+
+.input-toggle {
+  right: 0;
+  width: var(--touch-target);
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+}
+
+.input-toggle:hover {
+  color: var(--text-primary);
+}
+
+.forgot {
+  margin: -4px 0 8px;
+  text-align: right;
+}
+
+.forgot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.divider::before,
+.divider::after {
+  flex: 1;
+  height: 0;
+  content: '';
+  border-top: 2px dotted #b9c4d4;
+}
+
+.btn-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--button-height);
+  padding: 0 20px;
+  font-weight: 500;
+  color: #1f1f1f;
+  text-decoration: none;
+  background: #ffffff;
+  border: 1px solid #747775;
+  border-radius: var(--radius-button);
+}
+
+.btn-google:hover {
+  background: #f3f6fa;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-google,
+  .input-toggle {
+    transition:
+      background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+      color 150ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}

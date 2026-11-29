@@ -2,7 +2,10 @@ import { useMutation } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api/client';
+import { AuthCard } from '../components/AuthLayout';
 import { Checkbox, Field, FormError, fieldError } from '../components/form';
+import { GoogleButton } from '../components/GoogleButton';
+import { LockIcon, MailIcon, UserIcon } from '../components/icons';
 
 interface RegisterBody {
   email: string;
@@ -34,14 +37,22 @@ export function Register() {
   }
 
   return (
-    <section className="card">
-      <h1>Create your account</h1>
+    <AuthCard
+      title="Create your account"
+      subtitle="One account for all your bookings."
+      footer={
+        <>
+          Already have an account? <Link to="/sign-in">Sign in</Link>
+        </>
+      }
+    >
       <form onSubmit={onSubmit} noValidate>
         <FormError error={error} />
         <Field
           label="Full name"
           name="fullName"
           autoComplete="name"
+          icon={<UserIcon />}
           required
           error={fieldError(error, 'fullName')}
         />
@@ -50,6 +61,7 @@ export function Register() {
           name="email"
           type="email"
           autoComplete="email"
+          icon={<MailIcon />}
           required
           error={fieldError(error, 'email')}
         />
@@ -58,6 +70,7 @@ export function Register() {
           name="password"
           type="password"
           autoComplete="new-password"
+          icon={<LockIcon />}
           hint="15 to 128 characters."
           minLength={15}
           maxLength={128}
@@ -74,9 +87,7 @@ export function Register() {
           {register.isPending ? 'Creating account…' : 'Create account'}
         </button>
       </form>
-      <p className="alt">
-        Already have an account? <Link to="/sign-in">Sign in</Link>
-      </p>
-    </section>
+      <GoogleButton />
+    </AuthCard>
   );
 }

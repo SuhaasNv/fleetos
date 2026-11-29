@@ -1,5 +1,11 @@
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import {
+  useId,
+  useState,
+  type InputHTMLAttributes,
+  type ReactNode,
+} from 'react';
 import { ApiError } from '../api/client';
+import { EyeIcon, EyeOffIcon } from './icons';
 
 /** The message to show for a failed request: Retry-After text for 429, otherwise the problem title. */
 export function errorMessage(error: Error | null): string | null {
@@ -39,29 +45,60 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   name: string;
   hint?: string;
   error?: string;
+  /** Leading icon inside the input. */
+  icon?: ReactNode;
 }
 
-export function Field({ label, hint, error, ...input }: FieldProps) {
+/** Input with a visually hidden label, leading icon and, for passwords, a show/hide button. */
+export function Field({
+  label,
+  hint,
+  error,
+  icon,
+  type,
+  ...input
+}: FieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
+  const [shown, setShown] = useState<boolean>(false);
+  const isPassword = type === 'password';
   const describedBy = [hint ? hintId : null, error ? errorId : null]
     .filter(Boolean)
     .join(' ');
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
+      <div className="input-wrap">
+        {icon && <span className="input-icon">{icon}</span>}
+        <input
+          id={id}
+          type={isPassword && shown ? 'text' : type}
+          placeholder={label}
+          className={isPassword ? 'has-toggle' : undefined}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy || undefined}
+          {...input}
+        />
+        {isPassword && (
+          <button
+            type="button"
+            className="input-toggle"
+            aria-label="Show password"
+            aria-pressed={shown}
+            onClick={() => setShown((v) => !v)}
+          >
+            {shown ? <EyeIcon /> : <EyeOffIcon />}
+          </button>
+        )}
+      </div>
       {hint && (
         <p className="hint" id={hintId}>
           {hint}
         </p>
       )}
-      <input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy || undefined}
-        {...input}
-      />
       {error && (
         <p className="field-error" id={errorId}>
           {error}

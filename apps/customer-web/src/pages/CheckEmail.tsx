@@ -1,4 +1,6 @@
 import { Link, useLocation } from 'react-router';
+import { AuthCard } from '../components/AuthLayout';
+import { MailIcon } from '../components/icons';
 
 interface CheckEmailProps {
   title: string;
@@ -11,9 +13,12 @@ export function CheckEmail({ title, what }: CheckEmailProps) {
   const { state } = useLocation() as { state: { email?: string } | null };
   const email = state?.email;
   return (
-    <section className="card">
-      <h1>{title}</h1>
-      <p>
+    <AuthCard
+      title={title}
+      icon={<MailIcon />}
+      footer={<Link to="/sign-in">Back to sign in</Link>}
+    >
+      <p className="auth-text">
         We sent {what}
         {email ? (
           <>
@@ -23,9 +28,6 @@ export function CheckEmail({ title, what }: CheckEmailProps) {
         ) : null}
         .
       </p>
-      <p className="alt">
-        <Link to="/sign-in">Back to sign in</Link>
-      </p>
-    </section>
+    </AuthCard>
   );
 }

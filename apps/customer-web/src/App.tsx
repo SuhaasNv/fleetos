@@ -1,6 +1,8 @@
 import { Link, Navigate, Route, Routes } from 'react-router';
 import { useAuth } from './api/auth';
+import { AuthLayout } from './components/AuthLayout';
 import { Layout } from './components/Layout';
+import { AuthCallback } from './pages/AuthCallback';
 import { CheckEmail } from './pages/CheckEmail';
 import { ForgotPassword } from './pages/ForgotPassword';
 import { Home } from './pages/Home';
@@ -37,6 +39,9 @@ export function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<RequireAuth />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+      <Route element={<AuthLayout />}>
         <Route path="register" element={<Register />} />
         <Route
           path="register/check-email"
@@ -49,6 +54,7 @@ export function App() {
         />
         <Route path="verify-email" element={<VerifyEmail />} />
         <Route path="sign-in" element={<SignIn />} />
+        <Route path="auth/callback" element={<AuthCallback />} />
         <Route path="forgot-password" element={<ForgotPassword />} />
         <Route
           path="forgot-password/sent"
@@ -60,7 +66,6 @@ export function App() {
           }
         />
         <Route path="reset-password" element={<ResetPassword />} />
-        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

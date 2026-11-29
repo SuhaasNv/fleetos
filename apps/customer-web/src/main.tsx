@@ -8,6 +8,7 @@ import { BrowserRouter } from 'react-router';
 import { App } from './App';
 import { AuthProvider } from './api/auth';
 import './styles.css';
+import './auth.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');

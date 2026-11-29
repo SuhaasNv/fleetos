@@ -2,7 +2,9 @@ import { useMutation } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api/client';
+import { AuthCard } from '../components/AuthLayout';
 import { Field, FormError, fieldError } from '../components/form';
+import { LockIcon } from '../components/icons';
 
 /** Reads ?token= and sets a new password. */
 export function ResetPassword() {
@@ -29,21 +31,22 @@ export function ResetPassword() {
 
   if (!token) {
     return (
-      <section className="card">
-        <h1>Choose a new password</h1>
+      <AuthCard
+        title="Choose a new password"
+        footer={<Link to="/forgot-password">Send a new link</Link>}
+      >
         <p className="alert" role="alert">
           This link is missing its token. Ask for a new reset link.
         </p>
-        <p className="alt">
-          <Link to="/forgot-password">Send a new link</Link>
-        </p>
-      </section>
+      </AuthCard>
     );
   }
 
   return (
-    <section className="card">
-      <h1>Choose a new password</h1>
+    <AuthCard
+      title="Choose a new password"
+      footer={<Link to="/forgot-password">Need a new link?</Link>}
+    >
       <form onSubmit={onSubmit} noValidate>
         <FormError error={error} />
         <Field
@@ -51,6 +54,7 @@ export function ResetPassword() {
           name="newPassword"
           type="password"
           autoComplete="new-password"
+          icon={<LockIcon />}
           hint="15 to 128 characters."
           minLength={15}
           maxLength={128}
@@ -61,9 +65,6 @@ export function ResetPassword() {
           {reset.isPending ? 'Saving…' : 'Change password'}
         </button>
       </form>
-      <p className="alt">
-        <Link to="/forgot-password">Need a new link?</Link>
-      </p>
-    </section>
+    </AuthCard>
   );
 }

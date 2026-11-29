@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
 import { api } from '../api/client';
+import { AuthCard } from '../components/AuthLayout';
 import { errorMessage } from '../components/form';
+import { MailIcon } from '../components/icons';
 
 /** Reads ?token= and verifies it once on load. */
 export function VerifyEmail() {
@@ -20,8 +22,11 @@ export function VerifyEmail() {
   });
 
   return (
-    <section className="card">
-      <h1>Verify your email</h1>
+    <AuthCard
+      title="Verify your email"
+      icon={<MailIcon />}
+      footer={<Link to="/">Continue</Link>}
+    >
       {!token && (
         <p className="alert" role="alert">
           This link is missing its token. Open the link from your email again.
@@ -34,9 +39,6 @@ export function VerifyEmail() {
           {errorMessage(verify.error)}
         </p>
       )}
-      <p className="alt">
-        <Link to="/">Continue</Link>
-      </p>
-    </section>
+    </AuthCard>
   );
 }

@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { AuthProvider } from '../api/auth';
 import { problem, server, session } from './server';
@@ -22,6 +22,17 @@ function renderApp(route: string) {
     </QueryClientProvider>,
   );
 }
+
+let providerCalls = 0;
+beforeEach(() => {
+  providerCalls = 0;
+  server.use(
+    http.get('/v1/auth/providers', () => {
+      providerCalls += 1;
+      return HttpResponse.json({ google: false });
+    }),
+  );
+});
 
 const VALID_PASSWORD = 'correct horse battery staple';
 
@@ -201,7 +212,7 @@ describe('session handling', () => {
     const u = userEvent.setup();
     await u.click(await screen.findByRole('button', { name: 'Resend link' }));
     expect(
-      await screen.findByRole('heading', { name: 'Sign in' }),
+      await screen.findByRole('heading', { name: 'Sign in to FleetOS' }),
     ).toBeInTheDocument();
     expect(refreshes).toBe(2);
   });
@@ -209,7 +220,7 @@ describe('session handling', () => {
   it('redirects a signed-out visitor from home to sign in', async () => {
     renderApp('/');
     expect(
-      await screen.findByRole('heading', { name: 'Sign in' }),
+      await screen.findByRole('heading', { name: 'Sign in to FleetOS' }),
     ).toBeInTheDocument();
   });
 });
@@ -232,5 +243,91 @@ describe('password reset', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'This link has expired or was already used',
     );
+  });
+});
+
+describe('google sign-in', () => {
+  it('hides the button when providers.google is false', async () => {
+    renderApp('/sign-in');
+    await screen.findByRole('heading', { name: 'Sign in to FleetOS' });
+    await waitFor(() => expect(providerCalls).toBeGreaterThan(0));
+    expect(screen.queryByText('Continue with Google')).not.toBeInTheDocument();
+  });
+
+  it('hides the button when the providers call fails', async () => {
+    server.use(
+      http.get('/v1/auth/providers', () => problem(500, 'INTERNAL', 'Oops')),
+    );
+    renderApp('/sign-in');
+    await screen.findByRole('heading', { name: 'Sign in to FleetOS' });
+    expect(screen.queryByText('Continue with Google')).not.toBeInTheDocument();
+  });
+
+  it('shows a link to the start route when providers.google is true', async () => {
+    server.use(
+      http.get('/v1/auth/providers', () => HttpResponse.json({ google: true })),
+    );
+    renderApp('/sign-in');
+    const link = await screen.findByRole('link', {
+      name: 'Continue with Google',
+    });
+    expect(link).toHaveAttribute('href', '/v1/auth/google/start?client=web');
+  });
+
+  it('is also on the register screen', async () => {
+    server.use(
+      http.get('/v1/auth/providers', () => HttpResponse.json({ google: true })),
+    );
+    renderApp('/register');
+    expect(
+      await screen.findByRole('link', { name: 'Continue with Google' }),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['GOOGLE_FAILED', /Google sign-in did not work/],
+    ['GOOGLE_EMAIL_UNVERIFIED', /has not verified that email/],
+    ['ACCOUNT_SUSPENDED', /account is suspended/],
+  ])('shows a message for ?error=%s', async (code, text) => {
+    renderApp(`/sign-in?error=${code}`);
+    expect(await screen.findByRole('alert')).toHaveTextContent(text);
+  });
+
+  it('/auth/callback refreshes once and goes home', async () => {
+    let refreshes = 0;
+    server.use(
+      http.post('/v1/auth/refresh', () => {
+        refreshes += 1;
+        return HttpResponse.json(session('g-tok'));
+      }),
+    );
+    renderApp('/auth/callback');
+    expect(
+      await screen.findByRole('heading', { name: 'Ada Lovelace' }),
+    ).toBeInTheDocument();
+    expect(refreshes).toBe(1);
+  });
+
+  it('/auth/callback goes to sign in with GOOGLE_FAILED when refresh fails', async () => {
+    renderApp('/auth/callback');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /Google sign-in did not work/,
+    );
+  });
+});
+
+describe('password toggle', () => {
+  it('switches the input type and aria-pressed', async () => {
+    const u = userEvent.setup();
+    renderApp('/sign-in');
+    const password = await screen.findByLabelText('Password');
+    const toggle = screen.getByRole('button', { name: 'Show password' });
+    expect(password).toHaveAttribute('type', 'password');
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await u.click(toggle);
+    expect(password).toHaveAttribute('type', 'text');
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await u.click(toggle);
+    expect(password).toHaveAttribute('type', 'password');
   });
 });

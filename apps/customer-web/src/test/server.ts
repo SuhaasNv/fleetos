@@ -32,4 +32,5 @@ export const server = setupServer(
   http.post('/v1/auth/refresh', () =>
     problem(401, 'UNAUTHENTICATED', 'Sign in required'),
   ),
+  http.get('/v1/auth/providers', () => HttpResponse.json({ google: false })),
 );
