@@ -1,0 +1,225 @@
+:root {
+  --bg-page: #ffffff;
+  --bg-panel: #e9eef4;
+  --bg-inverse: #0d2147;
+  --text-primary: #0d2147;
+  --text-secondary: #34476a;
+  --text-muted: #4c607f;
+  --text-on-inverse: #ffffff;
+  --border-control: #7a8ba6;
+  --action-primary: #0d2147;
+  --action-primary-hover: #081631;
+  --focus: #1d4ed8;
+  --danger-fg: #a3261b;
+  --success-fg: #1f6b3a;
+  --success-bg: #e6f4ea;
+  --danger-bg: #fbe9e7;
+  --font-base: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius-control: 12px;
+  --radius-button: 16px;
+  --radius-card: 24px;
+  --gutter: clamp(16px, 3vw, 32px);
+  --touch-target: 44px;
+  --control-height: 46px;
+  --button-height: 50px;
+  --content-max: 1280px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-base);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.logo-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  border-radius: var(--radius-control);
+}
+
+.logo-link img {
+  display: block;
+  height: 38px;
+  width: auto;
+}
+
+.card {
+  max-width: 480px;
+  margin: 24px auto 0;
+  padding: clamp(20px, 4vw, 32px);
+  background: var(--bg-panel);
+  border-radius: var(--radius-card);
+}
+
+h1 {
+  margin: 0 0 20px;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+p {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--text-primary);
+  text-underline-offset: 3px;
+}
+
+.alt {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+}
+
+.alt a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  font-weight: 500;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.hint {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+input:not([type='checkbox']) {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 14px;
+  font: inherit;
+  color: var(--text-primary);
+  background: #ffffff;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--danger-fg);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--touch-target);
+}
+
+.check input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--action-primary);
+}
+
+.check label {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.field-error {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--danger-fg);
+}
+
+.alert {
+  padding: 12px 14px;
+  color: var(--danger-fg);
+  background: var(--danger-bg);
+  border-radius: var(--radius-control);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--button-height);
+  margin-top: 4px;
+  padding: 0 20px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-on-inverse);
+  background: var(--action-primary);
+  border: 1px solid var(--action-primary);
+  border-radius: var(--radius-button);
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--action-primary-hover);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  margin-bottom: 12px;
+  color: var(--text-primary);
+  background: transparent;
+  border-color: var(--border-control);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #dce3ec;
+}
+
+dl {
+  margin: 0 0 20px;
+}
+
+dt {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+dd {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn,
+  input {
+    transition:
+      background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+      border-color 150ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}

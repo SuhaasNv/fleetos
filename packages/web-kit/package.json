@@ -1,0 +1,38 @@
+{
+  "name": "@fleetos/web-kit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared by the customer, fleet and admin web apps. Ships TypeScript and CSS source; the apps' Vite compiles it.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css",
+    "./auth.css": "./src/auth.css"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router": "^7.9.0"
+  },
+  "devDependencies": {
+    "@fleetos/config-eslint": "workspace:*",
+    "@fleetos/config-typescript": "workspace:*",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "jsdom": "^27.0.0",
+    "msw": "^2.11.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router": "^7.9.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.0"
+  }
+}
