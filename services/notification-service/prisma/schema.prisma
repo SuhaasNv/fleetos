@@ -18,11 +18,11 @@ enum NotificationStatus {
   FAILED
 }
 
-// Contact details are never stored (NFR-PRIV-003). The TEMPLATE and DELIVERY_ATTEMPT
+// Contact details are never stored (NFR-PRIV-003); invitation emails have no user yet, so recipientUserId is null. The TEMPLATE and DELIVERY_ATTEMPT
 // tables of the ERD, retries and the DEAD status come with events in Sprint 7.
 model Notification {
   id                String              @id @db.Uuid
-  recipientUserId   String              @map("recipient_user_id") @db.Uuid
+  recipientUserId   String?             @map("recipient_user_id") @db.Uuid
   channel           NotificationChannel @default(EMAIL)
   templateKey       String              @map("template_key")
   templateVersion   Int                 @map("template_version")

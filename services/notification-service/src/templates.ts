@@ -8,6 +8,19 @@ const base = {
   sourceId: z.uuid(),
   recipientUserId: z.uuid(),
 };
+// The invitee has no account yet, so invitation emails carry the address itself. It is used once to
+// send and never stored or logged. Strict objects make "exactly one of recipientUserId and
+// recipientEmail" and "recipientEmail only for invitations" hold by construction.
+const invitee = {
+  sourceId: z.uuid(),
+  recipientEmail: z.email().max(254),
+};
+const invitation = z.strictObject({
+  link: z.url({ protocol: /^https?$/ }),
+  operatorName: z.string().min(1).max(200),
+  role: z.enum(['OPERATOR_ADMIN', 'OPERATOR_STAFF']),
+  expiresAt: z.iso.datetime(),
+});
 
 /** The request body: an unknown template or bad `data` fails validation (422). */
 export const sendEmailSchema = z.discriminatedUnion('template', [
@@ -32,6 +45,16 @@ export const sendEmailSchema = z.discriminatedUnion('template', [
     template: z.literal('sign-in-blocked'),
     data: blocked,
   }),
+  z.strictObject({
+    ...invitee,
+    template: z.literal('operator-invitation'),
+    data: invitation,
+  }),
+  z.strictObject({
+    ...invitee,
+    template: z.literal('staff-invitation'),
+    data: invitation,
+  }),
 ]);
 
 export type SendEmailRequest = z.infer<typeof sendEmailSchema>;
@@ -54,6 +77,11 @@ interface Content {
 
 const utc = (d: Date | string): string =>
   `${new Date(d).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+
+const ROLE_LABEL = {
+  OPERATOR_ADMIN: 'an operator admin',
+  OPERATOR_STAFF: 'a staff member',
+} as const;
 
 function content(req: SendEmailRequest, at: Date): Content {
   switch (req.template) {
@@ -99,6 +127,23 @@ function content(req: SendEmailRequest, at: Date): Content {
           'If this was you, wait until then and try again. If it was not, use "Forgot password" on the sign-in page to set a new password.',
         ],
       };
+    case 'operator-invitation':
+    case 'staff-invitation': {
+      const { operatorName, role, link, expiresAt } = req.data;
+      const by =
+        req.template === 'operator-invitation'
+          ? 'The FleetOS team'
+          : `An admin at ${operatorName}`;
+      return {
+        subject: `You are invited to join ${operatorName} on FleetOS`,
+        paragraphs: [
+          `${by} invited you to join ${operatorName} on FleetOS as ${ROLE_LABEL[role]}.`,
+          `The invitation is valid for 72 hours, until ${utc(expiresAt)}, and can be used once.`,
+          'If you were not expecting this, ignore this email. Nothing happens unless you accept.',
+        ],
+        button: { label: 'Accept the invitation', link },
+      };
+    }
   }
 }
 
@@ -116,11 +161,11 @@ const FONT =
 /** Renders the HTML and plain-text versions of one email (FR-NTF-013). */
 export function renderEmail(
   req: SendEmailRequest,
-  fullName: string,
+  fullName: string | null,
   at: Date,
 ): RenderedEmail {
   const c = content(req, at);
-  const greeting = `Hi ${fullName},`;
+  const greeting = fullName ? `Hi ${fullName},` : 'Hello,';
   const text = [
     greeting,
     ...c.paragraphs,

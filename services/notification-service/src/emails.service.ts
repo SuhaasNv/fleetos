@@ -50,7 +50,8 @@ export class EmailsService implements OnApplicationShutdown {
       data: [
         {
           id,
-          recipientUserId: req.recipientUserId,
+          recipientUserId:
+            'recipientUserId' in req ? req.recipientUserId : null,
           templateKey: req.template,
           templateVersion: TEMPLATE_VERSION,
           sourceEventId: req.sourceId,
@@ -81,7 +82,10 @@ export class EmailsService implements OnApplicationShutdown {
     at: Date,
   ): Promise<void> {
     try {
-      const contact = await this.contact(req.recipientUserId);
+      const contact =
+        'recipientEmail' in req
+          ? { email: req.recipientEmail, fullName: null }
+          : await this.contact(req.recipientUserId);
       const mail = renderEmail(req, contact.fullName, at);
       const info = await this.mailer.sendMail({
         from: this.config.MAIL_FROM,
