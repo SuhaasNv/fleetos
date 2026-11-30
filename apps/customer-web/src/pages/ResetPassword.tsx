@@ -1,10 +1,14 @@
 import { useMutation } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { api } from '../api/client';
-import { AuthCard } from '../components/AuthLayout';
-import { Field, FormError, fieldError } from '../components/form';
-import { LockIcon } from '../components/icons';
+import {
+  api,
+  AuthCard,
+  Field,
+  fieldError,
+  FormError,
+  LockIcon,
+} from '@fleetos/web-kit';
 
 /** Reads ?token= and sets a new password. */
 export function ResetPassword() {

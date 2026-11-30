@@ -1,9 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
-import { api } from '../api/client';
-import { AuthCard } from '../components/AuthLayout';
-import { errorMessage } from '../components/form';
-import { SpinnerIcon } from '../components/icons';
+import { api, AuthCard, errorMessage, SpinnerIcon } from '@fleetos/web-kit';
 
 /** Reads ?token= and verifies it once on load; shows one centred result state. */
 export function VerifyEmail() {

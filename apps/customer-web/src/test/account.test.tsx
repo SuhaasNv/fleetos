@@ -5,7 +5,7 @@ import { HttpResponse, http } from 'msw';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { App } from '../App';
-import { AuthProvider } from '../api/auth';
+import { AuthProvider } from '@fleetos/web-kit';
 import { deviceLabel } from '../api/sessions';
 import { problem, server, session, sessionItem, user } from './server';
 

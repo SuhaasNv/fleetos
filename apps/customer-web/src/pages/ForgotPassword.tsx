@@ -1,10 +1,14 @@
 import { useMutation } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { api } from '../api/client';
-import { AuthCard } from '../components/AuthLayout';
-import { Field, FormError, fieldError } from '../components/form';
-import { MailIcon } from '../components/icons';
+import {
+  api,
+  AuthCard,
+  Field,
+  fieldError,
+  FormError,
+  MailIcon,
+} from '@fleetos/web-kit';
 
 export function ForgotPassword() {
   const navigate = useNavigate();

@@ -1,6 +1,5 @@
 import { Link, Navigate, Route, Routes } from 'react-router';
-import { useAuth } from './api/auth';
-import { AuthLayout } from './components/AuthLayout';
+import { AuthLayout, useAuth } from '@fleetos/web-kit';
 import { Layout } from './components/Layout';
 import { AuthCallback } from './pages/AuthCallback';
 import { CheckEmail } from './pages/CheckEmail';

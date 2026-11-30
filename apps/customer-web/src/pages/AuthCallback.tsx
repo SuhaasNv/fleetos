@@ -1,8 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { useAuth } from '../api/auth';
-import { refreshSession } from '../api/client';
-import { AuthCard } from '../components/AuthLayout';
+import { AuthCard, refreshSession, useAuth } from '@fleetos/web-kit';
 
 /** Landing page after Google sign-in: the refresh cookie is already set, so refresh once and go home. */
 export function AuthCallback() {

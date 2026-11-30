@@ -1,7 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useAuth } from '../api/auth';
-import { api } from '../api/client';
-import { FormError } from '../components/form';
+import { api, FormError, useAuth } from '@fleetos/web-kit';
 import { Sessions } from '../components/Sessions';
 
 function initials(name: string): string {

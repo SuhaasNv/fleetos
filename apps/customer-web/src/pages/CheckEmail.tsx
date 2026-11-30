@@ -1,6 +1,5 @@
 import { Link, useLocation } from 'react-router';
-import { AuthCard } from '../components/AuthLayout';
-import { MailIcon } from '../components/icons';
+import { AuthCard, MailIcon } from '@fleetos/web-kit';
 
 interface CheckEmailProps {
   title: string;

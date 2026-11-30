@@ -1,17 +1,24 @@
 import { useMutation } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { useAuth } from '../api/auth';
-import { api, type Session } from '../api/client';
-import { AuthCard } from '../components/AuthLayout';
-import { Field, FormError, fieldError } from '../components/form';
+import {
+  api,
+  AuthCard,
+  Field,
+  fieldError,
+  FormError,
+  LockIcon,
+  MailIcon,
+  type ClientName,
+  type Session,
+  useAuth,
+} from '@fleetos/web-kit';
 import { GoogleButton } from '../components/GoogleButton';
-import { LockIcon, MailIcon } from '../components/icons';
 
 interface LoginBody {
   email: string;
   password: string;
-  client: 'web';
+  client: ClientName;
 }
 
 const QUERY_ERRORS: Record<string, string> = {
@@ -25,7 +32,7 @@ const QUERY_ERRORS: Record<string, string> = {
 export function SignIn() {
   const navigate = useNavigate();
   const { state } = useLocation() as { state: { notice?: string } | null };
-  const { signIn } = useAuth();
+  const { client, signIn } = useAuth();
   const [params] = useSearchParams();
   const queryError = QUERY_ERRORS[params.get('error') ?? ''];
   const login = useMutation({
@@ -44,7 +51,7 @@ export function SignIn() {
     login.mutate({
       email: String(data.get('email') ?? '').trim(),
       password: String(data.get('password') ?? ''),
-      client: 'web',
+      client,
     });
   }
 

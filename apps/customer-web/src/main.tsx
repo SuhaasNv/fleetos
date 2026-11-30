@@ -6,9 +6,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './App';
-import { AuthProvider } from './api/auth';
-import './styles.css';
-import './auth.css';
+import { AuthProvider } from '@fleetos/web-kit';
+import '@fleetos/web-kit/styles.css';
+import '@fleetos/web-kit/auth.css';
 import './account.css';
 
 const root = document.getElementById('root');

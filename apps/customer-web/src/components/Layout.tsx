@@ -1,5 +1,5 @@
 import { Link, Outlet } from 'react-router';
-import { useAuth } from '../api/auth';
+import { useAuth } from '@fleetos/web-kit';
 
 /** Signed-in shell: top bar with the logo and Sign out, calm content column. */
 export function Layout() {

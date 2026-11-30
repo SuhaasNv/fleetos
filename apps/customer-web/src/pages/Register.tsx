@@ -1,11 +1,18 @@
 import { useMutation } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { api } from '../api/client';
-import { AuthCard } from '../components/AuthLayout';
-import { Checkbox, Field, FormError, fieldError } from '../components/form';
+import {
+  api,
+  AuthCard,
+  Checkbox,
+  Field,
+  fieldError,
+  FormError,
+  LockIcon,
+  MailIcon,
+  UserIcon,
+} from '@fleetos/web-kit';
 import { GoogleButton } from '../components/GoogleButton';
-import { LockIcon, MailIcon, UserIcon } from '../components/icons';
 
 interface RegisterBody {
   email: string;

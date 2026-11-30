@@ -5,9 +5,8 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { api } from '../api/client';
+import { api, errorMessage } from '@fleetos/web-kit';
 import { deviceLabel, relativeTime, type SessionItem } from '../api/sessions';
-import { errorMessage } from './form';
 
 const KEY = ['me', 'sessions'] as const;
 const CONFIRM_MS = 5000;
