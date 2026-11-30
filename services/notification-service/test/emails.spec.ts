@@ -203,6 +203,80 @@ describe('POST /internal/v1/emails', () => {
     expect(await prisma.notification.count()).toBe(0);
   });
 
+  it.each(['operator-invitation', 'staff-invitation'] as const)(
+    'sends %s to recipientEmail, storing and logging no address',
+    async (template) => {
+      const app = await makeApp();
+      const sourceId = uuidv7();
+      const recipientEmail = `${uuidv7()}@invitee.example.test`;
+      const link = 'http://localhost:5174/accept-invitation?token=abc';
+      await send(app, {
+        sourceId,
+        template,
+        recipientEmail,
+        data: {
+          link,
+          operatorName: 'Lion City Rentals',
+          role:
+            template === 'operator-invitation'
+              ? 'OPERATOR_ADMIN'
+              : 'OPERATOR_STAFF',
+          expiresAt: '2026-12-03T10:00:00.000Z',
+        },
+      }).expect(202);
+      await app.get(EmailsService).drain();
+
+      const res = await fetch(`${MAILPIT_API}/messages`);
+      const { messages } = (await res.json()) as { messages: MailpitSummary[] };
+      const mine = messages.filter((m) =>
+        m.To.some((t) => t.Address === recipientEmail),
+      );
+      expect(mine).toHaveLength(1);
+      expect(mine[0]?.Subject).toBe(
+        'You are invited to join Lion City Rentals on FleetOS',
+      );
+      const msg = (await (
+        await fetch(`${MAILPIT_API}/message/${mine[0]?.ID}`)
+      ).json()) as MailpitMessage;
+      expect(msg.HTML).toContain(link);
+      expect(msg.Text).toContain('72 hours');
+
+      const row = await prisma.notification.findUniqueOrThrow({
+        where: { sourceEventId: sourceId },
+      });
+      expect(row).toMatchObject({
+        status: 'SENT',
+        templateKey: template,
+        recipientUserId: null,
+      });
+      expect(JSON.stringify(row)).not.toContain(recipientEmail);
+    },
+  );
+
+  it('returns 422 for recipientEmail on a non-invitation template, and for both or neither recipient', async () => {
+    const app = await makeApp();
+    const invitation = {
+      link: LINK,
+      operatorName: 'Lion City Rentals',
+      role: 'OPERATOR_STAFF',
+      expiresAt: '2026-12-03T10:00:00.000Z',
+    };
+    const bodies = [
+      { template: 'password-changed', recipientEmail: 'a@example.test' },
+      {
+        template: 'staff-invitation',
+        recipientEmail: 'a@example.test',
+        recipientUserId: uuidv7(),
+        data: invitation,
+      },
+      { template: 'staff-invitation', data: invitation },
+    ];
+    for (const body of bodies) {
+      await send(app, { sourceId: uuidv7(), ...body }).expect(422);
+    }
+    expect(await prisma.notification.count()).toBe(0);
+  });
+
   it('reports ready when the database answers', async () => {
     const app = await makeApp();
     await request(app.getHttpServer())

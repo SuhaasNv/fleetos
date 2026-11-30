@@ -71,6 +71,105 @@ describe('renderEmail', () => {
   });
 });
 
+const invite = {
+  sourceId: ids.sourceId,
+  recipientEmail: 'new.person@example.com',
+  data: {
+    link: 'http://localhost:5174/accept-invitation?token=abc',
+    operatorName: 'Lion <City> Rentals',
+    role: 'OPERATOR_STAFF',
+    expiresAt: '2026-12-02T10:05:30.000Z',
+  },
+};
+
+describe('invitation emails', () => {
+  it('staff-invitation: company, role, 72 hours, expiry, button, plain text', () => {
+    const mail = renderEmail(
+      parse({ ...invite, template: 'staff-invitation' }),
+      null,
+      at,
+    );
+    expect(mail.subject).toBe(
+      'You are invited to join Lion <City> Rentals on FleetOS',
+    );
+    expect(mail.html).toContain('Hello,');
+    expect(mail.html).toContain('An admin at Lion &lt;City&gt; Rentals');
+    expect(mail.html).toContain('a staff member');
+    expect(mail.html).toContain('72 hours, until 2026-12-02 10:05 UTC');
+    expect(mail.html).toContain(
+      'href="http://localhost:5174/accept-invitation?token=abc"',
+    );
+    expect(mail.text).toContain(
+      'Accept the invitation: http://localhost:5174/accept-invitation?token=abc',
+    );
+    expect(mail.text).not.toContain('<html');
+  });
+
+  it('operator-invitation: sent by the FleetOS team, as an operator admin', () => {
+    const mail = renderEmail(
+      parse({
+        ...invite,
+        template: 'operator-invitation',
+        data: { ...invite.data, role: 'OPERATOR_ADMIN' },
+      }),
+      null,
+      at,
+    );
+    expect(mail.text).toContain('The FleetOS team invited you');
+    expect(mail.text).toContain('an operator admin');
+  });
+
+  it.each([
+    [
+      'recipientUserId on an invitation',
+      {
+        ...invite,
+        template: 'staff-invitation',
+        recipientUserId: ids.recipientUserId,
+      },
+    ],
+    [
+      'no recipient at all',
+      {
+        sourceId: ids.sourceId,
+        template: 'staff-invitation',
+        data: invite.data,
+      },
+    ],
+    [
+      'recipientEmail on verify-email',
+      {
+        ...ids,
+        recipientEmail: 'a@example.com',
+        template: 'verify-email',
+        data: { link },
+      },
+    ],
+    [
+      'recipientEmail instead of recipientUserId on password-changed',
+      {
+        sourceId: ids.sourceId,
+        recipientEmail: 'a@example.com',
+        template: 'password-changed',
+      },
+    ],
+    [
+      'an invalid address',
+      { ...invite, template: 'staff-invitation', recipientEmail: 'nope' },
+    ],
+    [
+      'an unknown role',
+      {
+        ...invite,
+        template: 'staff-invitation',
+        data: { ...invite.data, role: 'CUSTOMER' },
+      },
+    ],
+  ])('rejects %s', (_name, body) => {
+    expect(sendEmailSchema.safeParse(body).success).toBe(false);
+  });
+});
+
 describe('sendEmailSchema', () => {
   it.each([
     ['unknown template', { ...ids, template: 'nope', data: {} }],

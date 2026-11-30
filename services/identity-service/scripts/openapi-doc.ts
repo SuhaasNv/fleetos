@@ -7,15 +7,19 @@ import { format } from 'prettier';
 import { stringify } from 'yaml';
 import { z } from 'zod';
 import {
+  acceptInvitationSchema,
   changePasswordSchema,
   contactSchema,
   forgotPasswordSchema,
+  invitationCreatedSchema,
+  invitationPreviewSchema,
   loginResponseSchema,
   loginSchema,
   mfaConfirmSchema,
   mfaSetupResponseSchema,
   mfaSetupSchema,
   mfaVerifySchema,
+  operatorInvitationSchema,
   profileSchema,
   providersSchema,
   registerSchema,
@@ -24,7 +28,11 @@ import {
   resetPasswordSchema,
   sessionScopeSchema,
   sessionsSchema,
+  staffInvitationSchema,
+  staffListSchema,
+  staffMemberResponseSchema,
   updateProfileSchema,
+  updateStaffSchema,
   verifyEmailSchema,
 } from '../src/schemas';
 
@@ -328,6 +336,103 @@ registry.registerPath({
     204: { description: 'Other sessions ended' },
     401: problemResponse('UNAUTHENTICATED'),
     422: problemResponse('VALIDATION_FAILED (scope must be others)'),
+  },
+});
+const forbidden = problemResponse('FORBIDDEN (the token lacks the permission)');
+registry.registerPath({
+  method: 'post',
+  path: '/v1/admin/operators/{operatorId}/invitations',
+  summary:
+    'Invite the first operator admin by email (permission operators:manage, admin token). Valid 72 hours (RULE-39); an older open invitation for the same email and operator is revoked. Identity does not call Fleet, so the admin app sends the operator name.',
+  security: secured,
+  request: {
+    params: z.object({ operatorId: z.uuid() }),
+    body: { required: true, ...json(operatorInvitationSchema) },
+  },
+  responses: {
+    201: { description: 'Invitation sent', ...json(invitationCreatedSchema) },
+    401: problemResponse('UNAUTHENTICATED'),
+    403: forbidden,
+    422: problemResponse('VALIDATION_FAILED'),
+  },
+});
+registry.registerPath({
+  method: 'post',
+  path: '/v1/fleet/staff/invitations',
+  summary:
+    'Invite staff by email for at least one location (operator admin, permission operator:staff). The operator comes from the token, never the body.',
+  security: secured,
+  request: { body: { required: true, ...json(staffInvitationSchema) } },
+  responses: {
+    201: { description: 'Invitation sent', ...json(invitationCreatedSchema) },
+    401: problemResponse('UNAUTHENTICATED'),
+    403: forbidden,
+    422: problemResponse('VALIDATION_FAILED'),
+  },
+});
+registry.registerPath({
+  method: 'get',
+  path: '/v1/fleet/staff',
+  summary:
+    'Staff of your operator with their locations, and invitations still waiting',
+  security: secured,
+  responses: {
+    200: { description: 'Staff', ...json(staffListSchema) },
+    401: problemResponse('UNAUTHENTICATED'),
+    403: forbidden,
+  },
+});
+registry.registerPath({
+  method: 'patch',
+  path: '/v1/fleet/staff/{userId}',
+  summary:
+    "Change a staff member's locations, or deactivate them: the staff role and locations are removed and their fleet sessions end at once. Existing access tokens keep their old loc until they expire (15 minutes) unless the person is deactivated.",
+  security: secured,
+  request: {
+    params: z.object({ userId: z.uuid() }),
+    body: { required: true, ...json(updateStaffSchema) },
+  },
+  responses: {
+    200: {
+      description: 'The staff member',
+      ...json(staffMemberResponseSchema),
+    },
+    401: problemResponse('UNAUTHENTICATED'),
+    403: forbidden,
+    404: problemResponse('NOT_FOUND (also for another operator user)'),
+    422: problemResponse('VALIDATION_FAILED'),
+  },
+});
+registry.registerPath({
+  method: 'get',
+  path: '/v1/auth/invitations/{token}',
+  summary: 'Public preview of an invitation link',
+  request: { params: z.object({ token: z.string() }) },
+  responses: {
+    200: { description: 'Invitation', ...json(invitationPreviewSchema) },
+    404: problemResponse('NOT_FOUND (unknown, expired, used or revoked)'),
+  },
+});
+registry.registerPath({
+  method: 'post',
+  path: '/v1/auth/invitations/accept',
+  summary:
+    'Accept an invitation (single use). A new email creates a verified account with this password; an existing account must give its own password (same throttle as sign-in) and gets the role added. Then sign in to the fleet app.',
+  request: { body: { required: true, ...json(acceptInvitationSchema) } },
+  responses: {
+    204: { description: 'Accepted' },
+    401: problemResponse(
+      'INVALID_CREDENTIALS (existing account, wrong password)',
+    ),
+    403: problemResponse('FORBIDDEN (account not active)'),
+    404: problemResponse('NOT_FOUND (unknown, expired, used or revoked)'),
+    409: problemResponse(
+      'CONFLICT (the account belongs to another operator) or EMAIL_TAKEN',
+    ),
+    422: problemResponse(
+      'VALIDATION_FAILED (password rules for a new account)',
+    ),
+    429: problemResponse('SIGN_IN_BLOCKED, with Retry-After'),
   },
 });
 registry.registerPath({
