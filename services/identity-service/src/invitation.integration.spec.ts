@@ -345,6 +345,24 @@ describe('identity: operator and staff invitations (integration)', () => {
         .expect(422);
     });
 
+    it('changing locations ends fleet sessions at once; the new sign-in has the new loc', async () => {
+      const op = await operatorAdmin(OP_A, 'olivia@example.com');
+      const sam = await staffMember(op.bearer, 'sam@example.com', [
+        LOC_1,
+        LOC_2,
+      ]);
+      await h.http
+        .patch(`/v1/fleet/staff/${sam.userId}`)
+        .set('Authorization', op.bearer)
+        .send({ locationIds: [LOC_2] })
+        .expect(200);
+      await h.http.get('/v1/me').set('Authorization', sam.bearer).expect(401);
+      // The operator admin's own session is untouched.
+      await h.http.get('/v1/me').set('Authorization', op.bearer).expect(200);
+      const login = await fleetLogin('sam@example.com').expect(200);
+      expect(claimsOf(login.body.accessToken as string).loc).toEqual([LOC_2]);
+    });
+
     it('deactivating removes the role and locations, ends fleet sessions at once and blocks the fleet app', async () => {
       const op = await operatorAdmin(OP_A, 'olivia@example.com');
       const sam = await staffMember(op.bearer, 'sam@example.com', [LOC_1]);

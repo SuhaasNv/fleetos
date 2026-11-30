@@ -327,6 +327,12 @@ export class InvitationService {
         await tx.staffLocation.createMany({
           data: locationIds.map((locationId) => ({ userId, locationId })),
         });
+        // The old token's `loc` must stop working now, not when it expires.
+        await this.sessions.revoke(
+          { userId, audience: audienceOf('fleet') },
+          'STAFF_LOCATIONS_CHANGED',
+          tx,
+        );
         await this.audit.record(
           {
             action: 'staff.updated',
