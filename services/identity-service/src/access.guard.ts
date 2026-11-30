@@ -2,12 +2,12 @@ import {
   type CanActivate,
   type ExecutionContext,
   Injectable,
-  createParamDecorator,
 } from '@nestjs/common';
+import type { AuthClaims } from '@fleetos/auth';
 import { problem } from '@fleetos/nest-kit';
 import type { Request } from 'express';
 import { SessionService } from './session.service';
-import { type AuthClaims, TokenService, clientOf } from './token.service';
+import { TokenService, clientOf } from './token.service';
 
 type AuthedRequest = Request & { auth?: AuthClaims };
 
@@ -41,13 +41,3 @@ export class AccessGuard implements CanActivate {
     return true;
   }
 }
-
-/** The verified token claims of the current request (use together with `AccessGuard`). */
-export const Auth = createParamDecorator(
-  (_data: unknown, ctx: ExecutionContext): AuthClaims => {
-    const claims = ctx.switchToHttp().getRequest<AuthedRequest>().auth;
-    if (!claims)
-      throw problem('UNAUTHENTICATED', 401, 'Authentication required');
-    return claims;
-  },
-);

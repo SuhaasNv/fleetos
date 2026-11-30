@@ -15,6 +15,7 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { Auth, type AuthClaims, RequirePermission } from '@fleetos/auth';
 import {
   ZodValidationPipe,
   getCorrelationId,
@@ -22,13 +23,12 @@ import {
 } from '@fleetos/nest-kit';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import { AccessGuard, Auth } from './access.guard';
+import { AccessGuard } from './access.guard';
 import { AccountService } from './account.service';
 import { CONFIG, type Config } from './config';
 import { GoogleService } from './google.service';
 import { type Authenticated, AuthService } from './auth.service';
 import { MfaService } from './mfa.service';
-import { RequirePermission } from './permissions';
 import { RetryAfterInterceptor } from './retry-after';
 import {
   type LoginInput,
@@ -46,12 +46,7 @@ import {
   verifyEmailSchema,
 } from './schemas';
 import { type RequestMeta, SessionService } from './session.service';
-import {
-  type AuthClaims,
-  CLIENTS,
-  TokenService,
-  clientOf,
-} from './token.service';
+import { CLIENTS, TokenService, clientOf } from './token.service';
 
 const REFRESH_PATH = '/v1/auth/refresh';
 const cookieName = (client: string): string => `fos_rt_${client}`;
@@ -276,6 +271,8 @@ export class AuthController {
 
 @Controller('v1/me')
 @RequirePermission('account:manage')
+// Decorators apply bottom-up, so AccessGuard sets `req.auth` before the permission check runs.
+@UseGuards(AccessGuard)
 @UseInterceptors(RetryAfterInterceptor)
 export class MeController {
   constructor(

@@ -8,7 +8,7 @@ import { PasswordService } from './password.service';
 import type { Profile } from './schemas';
 import { type RequestMeta, SessionService, ipPrefix } from './session.service';
 import { ThrottleService } from './throttle.service';
-import type { AuthClaims } from './token.service';
+import type { AuthClaims } from '@fleetos/auth';
 
 type Row = {
   id: string;
