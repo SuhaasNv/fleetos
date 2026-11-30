@@ -11,6 +11,8 @@ const schema = z
     REDIS_URL: z.string().min(1),
     NOTIFICATION_URL: z.url().default('http://localhost:4005'),
     WEB_BASE_URL: z.url().default('http://localhost:5173'),
+    // Where invitation links point (the fleet app's accept-invitation page).
+    FLEET_WEB_BASE_URL: z.url().default('http://localhost:5174'),
     // An empty value (as in .env.example) means "not set".
     JWT_PRIVATE_KEY: z.preprocess(
       (v) => (v === '' ? undefined : v),

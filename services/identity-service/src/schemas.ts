@@ -43,6 +43,65 @@ export const changePasswordSchema = z.object({
   newPassword: passwordSchema,
 });
 
+const operatorName = z.string().trim().min(1).max(200);
+const locationIds = z.array(z.uuid()).min(1).max(50);
+const invitationRole = z.enum(['OPERATOR_ADMIN', 'OPERATOR_STAFF']);
+
+export const operatorInvitationSchema = z.object({
+  email,
+  fullName: z.string().trim().min(1).max(100),
+  operatorName,
+});
+export const staffInvitationSchema = operatorInvitationSchema.extend({
+  locationIds,
+});
+export const invitationCreatedSchema = z.object({
+  id: z.uuid(),
+  email: z.string(),
+  role: invitationRole,
+  expiresAt: z.iso.datetime(),
+});
+export const invitationPreviewSchema = z.object({
+  operatorName: z.string(),
+  role: invitationRole,
+  email: z.string(),
+  expiresAt: z.iso.datetime(),
+});
+export const acceptInvitationSchema = z.object({
+  token,
+  fullName: z.string().trim().min(1).max(100),
+  // Checked against the password rules only when the invitation creates a new account.
+  password: z.string().min(1).max(1024),
+});
+export const updateStaffSchema = z
+  .object({
+    locationIds: locationIds.optional(),
+    active: z.boolean().optional(),
+  })
+  .refine((v) => v.locationIds !== undefined || v.active !== undefined, {
+    error: 'Send at least one field to change.',
+  });
+const staffMemberSchema = z.object({
+  userId: z.uuid(),
+  email: z.string(),
+  fullName: z.string(),
+  active: z.boolean(),
+  locationIds: z.array(z.uuid()),
+});
+export const staffMemberResponseSchema = staffMemberSchema;
+export const staffListSchema = z.object({
+  items: z.array(staffMemberSchema),
+  pendingInvitations: z.array(
+    z.object({
+      id: z.uuid(),
+      email: z.string(),
+      fullName: z.string(),
+      locationIds: z.array(z.uuid()),
+      expiresAt: z.iso.datetime(),
+    }),
+  ),
+});
+
 const mfaToken = z.string().min(20).max(200);
 const totpCode = z.string().regex(/^\d{6}$/, 'Enter the 6-digit code.');
 export const mfaSetupSchema = z.object({ mfaToken });
@@ -107,6 +166,10 @@ export const contactSchema = z.object({
   fullName: z.string(),
 });
 
+export type OperatorInvitationInput = z.infer<typeof operatorInvitationSchema>;
+export type StaffInvitationInput = z.infer<typeof staffInvitationSchema>;
+export type AcceptInvitationInput = z.infer<typeof acceptInvitationSchema>;
+export type UpdateStaffInput = z.infer<typeof updateStaffSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type LoginResponse = z.infer<typeof loginResponseSchema>;

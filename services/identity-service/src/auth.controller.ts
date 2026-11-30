@@ -27,11 +27,17 @@ import { AccessGuard } from './access.guard';
 import { AccountService } from './account.service';
 import { CONFIG, type Config } from './config';
 import { GoogleService } from './google.service';
+import { InvitationService } from './invitation.service';
 import { type Authenticated, AuthService } from './auth.service';
 import { MfaService } from './mfa.service';
 import { RetryAfterInterceptor } from './retry-after';
 import {
+  type AcceptInvitationInput,
   type LoginInput,
+  type OperatorInvitationInput,
+  type StaffInvitationInput,
+  type UpdateStaffInput,
+  acceptInvitationSchema,
   type RegisterInput,
   changePasswordSchema,
   forgotPasswordSchema,
@@ -39,10 +45,13 @@ import {
   mfaConfirmSchema,
   mfaSetupSchema,
   mfaVerifySchema,
+  operatorInvitationSchema,
   registerSchema,
   resetPasswordSchema,
   sessionScopeSchema,
+  staffInvitationSchema,
   updateProfileSchema,
+  updateStaffSchema,
   verifyEmailSchema,
 } from './schemas';
 import { type RequestMeta, SessionService } from './session.service';
@@ -101,6 +110,7 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly google: GoogleService,
     private readonly mfa: MfaService,
+    private readonly invitations: InvitationService,
     @Inject(CONFIG) private readonly cfg: Config,
   ) {}
 
@@ -138,6 +148,29 @@ export class AuthController {
     }
     sendSession(res, result.session);
     res.redirect(302, `${web}/auth/callback`);
+  }
+
+  @Get('invitations/:token')
+  preview(@Param('token') token: string) {
+    // Anything that cannot be a token is as unknown as a wrong one.
+    if (token.length < 20 || token.length > 200) {
+      throw problem(
+        'NOT_FOUND',
+        404,
+        'This invitation is invalid or has expired',
+      );
+    }
+    return this.invitations.preview(token);
+  }
+
+  @Post('invitations/accept')
+  @HttpCode(204)
+  async acceptInvitation(
+    @Body(new ZodValidationPipe(acceptInvitationSchema))
+    body: AcceptInvitationInput,
+    @Req() req: Request,
+  ): Promise<void> {
+    await this.invitations.accept(body, requestMeta(req));
   }
 
   @Post('register')
@@ -350,6 +383,78 @@ export class MeController {
     }
     const client = await this.sessions.revokeOwn(claims.userId, id);
     if (id === claims.sid) res.clearCookie(cookieName(client), cookieOptions);
+  }
+}
+
+@Controller('v1/admin/operators')
+@RequirePermission('operators:manage')
+@UseGuards(AccessGuard)
+export class AdminInvitationController {
+  constructor(private readonly invitations: InvitationService) {}
+
+  @Post(':operatorId/invitations')
+  invite(
+    @Auth() claims: AuthClaims,
+    @Param('operatorId', new ZodValidationPipe(z.uuid())) operatorId: string,
+    @Body(new ZodValidationPipe(operatorInvitationSchema))
+    body: OperatorInvitationInput,
+  ) {
+    return this.invitations.invite(
+      claims.userId,
+      operatorId,
+      'OPERATOR_ADMIN',
+      body,
+    );
+  }
+}
+
+/** The operator always comes from the caller's token, never from the request. */
+function operatorOf(claims: AuthClaims): string {
+  if (!claims.operatorId) throw problem('FORBIDDEN', 403, 'Not allowed');
+  return claims.operatorId;
+}
+
+@Controller('v1/fleet/staff')
+@RequirePermission('operator:staff')
+@UseGuards(AccessGuard)
+export class StaffController {
+  constructor(private readonly invitations: InvitationService) {}
+
+  @Post('invitations')
+  invite(
+    @Auth() claims: AuthClaims,
+    @Body(new ZodValidationPipe(staffInvitationSchema))
+    body: StaffInvitationInput,
+  ) {
+    return this.invitations.invite(
+      claims.userId,
+      operatorOf(claims),
+      'OPERATOR_STAFF',
+      body,
+    );
+  }
+
+  @Get()
+  list(@Auth() claims: AuthClaims) {
+    return this.invitations.listStaff(operatorOf(claims));
+  }
+
+  @Patch(':userId')
+  update(
+    @Auth() claims: AuthClaims,
+    @Param('userId') userId: string,
+    @Body(new ZodValidationPipe(updateStaffSchema)) body: UpdateStaffInput,
+  ) {
+    // Anything that is not a staff member of the caller's operator, even a malformed id, is a 404.
+    if (!z.uuid().safeParse(userId).success) {
+      throw problem('NOT_FOUND', 404, 'Staff member not found');
+    }
+    return this.invitations.updateStaff(
+      claims.userId,
+      operatorOf(claims),
+      userId,
+      body,
+    );
   }
 }
 

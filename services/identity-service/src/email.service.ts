@@ -9,6 +9,8 @@ export type EmailTemplate =
   | 'password-changed'
   | 'refresh-token-reuse'
   | 'sign-in-blocked';
+export type InvitationTemplate = 'operator-invitation' | 'staff-invitation';
+type Recipient = { recipientUserId: string } | { recipientEmail: string };
 
 /**
  * Asks the notification service to send an email (Sprint 3 contract). Fire and forget: a failed
@@ -23,7 +25,16 @@ export class EmailService {
     recipientUserId: string,
     data: Record<string, string> = {},
   ): void {
-    void this.post(template, recipientUserId, data);
+    void this.post(template, { recipientUserId }, data);
+  }
+
+  /** The invitee has no account yet: the address goes in the request (used once, never stored or logged). */
+  sendInvitation(
+    template: InvitationTemplate,
+    recipientEmail: string,
+    data: Record<string, string>,
+  ): void {
+    void this.post(template, { recipientEmail }, data);
   }
 
   linkTo(path: string, token: string): string {
@@ -31,8 +42,8 @@ export class EmailService {
   }
 
   private async post(
-    template: EmailTemplate,
-    recipientUserId: string,
+    template: EmailTemplate | InvitationTemplate,
+    recipient: Recipient,
     data: Record<string, string>,
   ): Promise<void> {
     try {
@@ -47,7 +58,7 @@ export class EmailService {
           body: JSON.stringify({
             sourceId: uuidv7(),
             template,
-            recipientUserId,
+            ...recipient,
             data,
           }),
           signal: AbortSignal.timeout(2000),

@@ -56,7 +56,11 @@ const tokenInvalid = () =>
   );
 
 /** What a session needs to know about a user: roles, and admin groups for the token claims. */
-export const USER_INCLUDE = { roles: true, adminGroups: true } as const;
+export const USER_INCLUDE = {
+  roles: true,
+  adminGroups: true,
+  staffLocations: true,
+} as const;
 export type UserWithRoles = Prisma.UserGetPayload<{
   include: typeof USER_INCLUDE;
 }>;
@@ -485,6 +489,10 @@ export class AuthService {
       audience: audienceOf(client),
       groups: user.adminGroups.map((g) => g.adminGroup),
       operatorId: user.roles.find((r) => r.operatorId)?.operatorId,
+      // Staff tokens list their locations (an operator admin sees every location of the operator).
+      locationIds: roles.includes('OPERATOR_STAFF')
+        ? user.staffLocations.map((l) => l.locationId)
+        : undefined,
     });
     return {
       body: {

@@ -926,6 +926,436 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /v1/admin/operators/{operatorId}/invitations:
+    post:
+      summary:
+        Invite the first operator admin by email (permission operators:manage,
+        admin token). Valid 72 hours (RULE-39); an older open invitation for the
+        same email and operator is revoked. Identity does not call Fleet, so the
+        admin app sends the operator name.
+      security: *a2
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: operatorId
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                fullName:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                operatorName:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+              required:
+                - email
+                - fullName
+                - operatorName
+      responses:
+        '201':
+          description: Invitation sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  email:
+                    type: string
+                  role:
+                    type: string
+                    enum:
+                      - OPERATOR_ADMIN
+                      - OPERATOR_STAFF
+                  expiresAt:
+                    type: string
+                    format: date-time
+                required:
+                  - id
+                  - email
+                  - role
+                  - expiresAt
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN (the token lacks the permission)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/fleet/staff/invitations:
+    post:
+      summary: Invite staff by email for at least one location (operator admin,
+        permission operator:staff). The operator comes from the token, never the
+        body.
+      security: *a2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                fullName:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                operatorName:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                locationIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                  minItems: 1
+                  maxItems: 50
+              required:
+                - email
+                - fullName
+                - operatorName
+                - locationIds
+      responses:
+        '201':
+          description: Invitation sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  email:
+                    type: string
+                  role:
+                    type: string
+                    enum:
+                      - OPERATOR_ADMIN
+                      - OPERATOR_STAFF
+                  expiresAt:
+                    type: string
+                    format: date-time
+                required:
+                  - id
+                  - email
+                  - role
+                  - expiresAt
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN (the token lacks the permission)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/fleet/staff:
+    get:
+      summary:
+        Staff of your operator with their locations, and invitations still
+        waiting
+      security: *a2
+      responses:
+        '200':
+          description: Staff
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        userId:
+                          type: string
+                          format: uuid
+                        email:
+                          type: string
+                        fullName:
+                          type: string
+                        active:
+                          type: boolean
+                        locationIds:
+                          type: array
+                          items:
+                            type: string
+                            format: uuid
+                      required:
+                        - userId
+                        - email
+                        - fullName
+                        - active
+                        - locationIds
+                  pendingInvitations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        email:
+                          type: string
+                        fullName:
+                          type: string
+                        locationIds:
+                          type: array
+                          items:
+                            type: string
+                            format: uuid
+                        expiresAt:
+                          type: string
+                          format: date-time
+                      required:
+                        - id
+                        - email
+                        - fullName
+                        - locationIds
+                        - expiresAt
+                required:
+                  - items
+                  - pendingInvitations
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN (the token lacks the permission)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/fleet/staff/{userId}:
+    patch:
+      summary:
+        "Change a staff member's locations, or deactivate them: the staff role
+        and locations are removed and their fleet sessions end at once. Existing
+        access tokens keep their old loc until they expire (15 minutes) unless
+        the person is deactivated."
+      security: *a2
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: userId
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                locationIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                  minItems: 1
+                  maxItems: 50
+                active:
+                  type: boolean
+      responses:
+        '200':
+          description: The staff member
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  userId:
+                    type: string
+                    format: uuid
+                  email:
+                    type: string
+                  fullName:
+                    type: string
+                  active:
+                    type: boolean
+                  locationIds:
+                    type: array
+                    items:
+                      type: string
+                      format: uuid
+                required:
+                  - userId
+                  - email
+                  - fullName
+                  - active
+                  - locationIds
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN (the token lacks the permission)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also for another operator user)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/invitations/{token}:
+    get:
+      summary: Public preview of an invitation link
+      parameters:
+        - schema:
+            type: string
+          required: true
+          name: token
+          in: path
+      responses:
+        '200':
+          description: Invitation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  operatorName:
+                    type: string
+                  role:
+                    type: string
+                    enum:
+                      - OPERATOR_ADMIN
+                      - OPERATOR_STAFF
+                  email:
+                    type: string
+                  expiresAt:
+                    type: string
+                    format: date-time
+                required:
+                  - operatorName
+                  - role
+                  - email
+                  - expiresAt
+        '404':
+          description: NOT_FOUND (unknown, expired, used or revoked)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/auth/invitations/accept:
+    post:
+      summary: Accept an invitation (single use). A new email creates a verified
+        account with this password; an existing account must give its own
+        password (same throttle as sign-in) and gets the role added. Then sign
+        in to the fleet app.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  minLength: 20
+                  maxLength: 200
+                fullName:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                password:
+                  type: string
+                  minLength: 1
+                  maxLength: 1024
+              required:
+                - token
+                - fullName
+                - password
+      responses:
+        '204':
+          description: Accepted
+        '401':
+          description: INVALID_CREDENTIALS (existing account, wrong password)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN (account not active)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (unknown, expired, used or revoked)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: CONFLICT (the account belongs to another operator) or EMAIL_TAKEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED (password rules for a new account)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: SIGN_IN_BLOCKED, with Retry-After
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /.well-known/jwks.json:
     get:
       summary: Public signing keys (ES256) for verifying access tokens

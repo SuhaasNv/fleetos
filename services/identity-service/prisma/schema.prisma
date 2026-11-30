@@ -23,13 +23,15 @@ model User {
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   anonymisedAt    DateTime? @map("anonymised_at") @db.Timestamptz(3)
 
-  roles         RoleAssignment[]
-  adminGroups   AdminGroupMember[]
-  sessions      Session[]
-  tokens        OneTimeToken[]
-  identities    UserIdentity[]
-  mfaCredential MfaCredential[]
-  recoveryCodes RecoveryCode[]
+  roles           RoleAssignment[]
+  adminGroups     AdminGroupMember[]
+  sessions        Session[]
+  tokens          OneTimeToken[]
+  identities      UserIdentity[]
+  mfaCredential   MfaCredential[]
+  recoveryCodes   RecoveryCode[]
+  staffLocations  StaffLocation[]
+  invitationsSent Invitation[]
 
   @@map("user")
 }
@@ -55,6 +57,39 @@ model AdminGroupMember {
 
   @@id([userId, adminGroup])
   @@map("admin_group_member")
+}
+
+// Locations (Fleet IDs, no foreign key across databases) a staff member works at; they become the token's `loc`.
+model StaffLocation {
+  userId     String @map("user_id") @db.Uuid
+  locationId String @map("location_id") @db.Uuid
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, locationId])
+  @@map("staff_location")
+}
+
+// A single-use, hashed invitation token (RULE-39). `locationIds` is for staff only.
+model Invitation {
+  id           String    @id @db.Uuid
+  email        String    @db.Citext
+  fullName     String    @map("full_name")
+  operatorId   String    @map("operator_id") @db.Uuid
+  operatorName String    @map("operator_name")
+  role         String
+  locationIds  String[]  @default([]) @map("location_ids") @db.Uuid
+  tokenHash    String    @unique @map("token_hash")
+  invitedBy    String    @map("invited_by") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  acceptedAt   DateTime? @map("accepted_at") @db.Timestamptz(3)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  inviter User @relation(fields: [invitedBy], references: [id], onDelete: Cascade)
+
+  @@index([operatorId, email])
+  @@map("invitation")
 }
 
 model MfaCredential {

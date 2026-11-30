@@ -77,12 +77,14 @@ export class TokenService implements OnModuleInit {
     groups?: string[];
     audience: string;
     operatorId?: string | null;
+    locationIds?: string[] | undefined;
   }): Promise<string> {
     return new SignJWT({
       sid: input.sid,
       roles: input.roles,
       ...(input.groups && input.groups.length > 0 && { groups: input.groups }),
       ...(input.operatorId && { opr: input.operatorId }),
+      ...(input.locationIds && { loc: input.locationIds }),
     })
       .setProtectedHeader({ alg: 'ES256', kid: this.publicJwk.kid, typ: 'JWT' })
       .setIssuer(ISSUER)

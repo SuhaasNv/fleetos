@@ -4,14 +4,17 @@ import { AccessGuard } from './access.guard';
 import { AccountService } from './account.service';
 import { AuditService } from './audit.service';
 import {
+  AdminInvitationController,
   AuthController,
   InternalController,
   JwksController,
   MeController,
+  StaffController,
 } from './auth.controller';
 import { AuthService } from './auth.service';
 import { configProvider } from './config';
 import { GoogleService } from './google.service';
+import { InvitationService } from './invitation.service';
 import { MfaService } from './mfa.service';
 import { PermissionGuard } from '@fleetos/auth';
 import { EmailService } from './email.service';
@@ -29,6 +32,8 @@ import { TokenService } from './token.service';
     MeController,
     InternalController,
     JwksController,
+    AdminInvitationController,
+    StaffController,
   ],
   providers: [
     configProvider,
@@ -44,6 +49,7 @@ import { TokenService } from './token.service';
     GoogleService,
     MfaService,
     AccountService,
+    InvitationService,
     AccessGuard,
     PermissionGuard,
     RetryAfterInterceptor,
