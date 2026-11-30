@@ -8,8 +8,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { problem } from '@fleetos/nest-kit';
-import { AccessGuard } from './access.guard';
-import type { AuthClaims } from './token.service';
+import type { AuthClaims } from './claims';
 
 /**
  * Roles, admin groups and the permissions they grant (FR-IAM-012, admin-dashboard.md section 2).
@@ -29,6 +28,7 @@ const SHARED_PERMISSIONS = [
   'bookings:handover-operator',
   'staff:manage-operator',
   'reports:operator',
+  'operator:staff',
 ] as const;
 /** Platform admin permissions, by module. */
 export const ADMIN_PERMISSIONS = [
@@ -39,6 +39,7 @@ export const ADMIN_PERMISSIONS = [
   'users:manage',
   'operators:read',
   'operators:manage',
+  'categories:manage',
   'fleet:read',
   'fleet:manage',
   'bookings:read',
@@ -109,6 +110,9 @@ export const ROLE_PERMISSIONS: Record<
 > = {
   CUSTOMER: ['bookings:own', 'reviews:write-own'],
   OPERATOR_ADMIN: [
+    'fleet:read',
+    'fleet:manage',
+    'operator:staff',
     'operator:manage',
     'fleet:manage-operator',
     'bookings:manage-operator',
@@ -116,7 +120,11 @@ export const ROLE_PERMISSIONS: Record<
     'staff:manage-operator',
     'reports:operator',
   ],
-  OPERATOR_STAFF: ['bookings:manage-operator', 'bookings:handover-operator'],
+  OPERATOR_STAFF: [
+    'fleet:read',
+    'bookings:manage-operator',
+    'bookings:handover-operator',
+  ],
   // A platform admin on its own can sign in and look around; real power comes from the groups.
   PLATFORM_ADMIN: ['overview:read', 'search:read', 'audit:read-own'],
 };
@@ -142,6 +150,7 @@ export const GROUP_PERMISSIONS: Record<AdminGroup, readonly Permission[]> = {
   OPERATIONS: [
     ...READ_ALL,
     'operators:manage',
+    'categories:manage',
     'fleet:manage',
     'bookings:cancel-by-policy',
     'payments:read',
@@ -195,6 +204,30 @@ export function assertOperatorAccess(
   if (!admin && !operator) throw problem('NOT_FOUND', 404, 'Not found');
 }
 
+/**
+ * Location scoping (NFR-SEC-005): staff may touch only their assigned locations (`loc`); anything
+ * else looks like it does not exist. Operator admins and platform admins pass; the caller still
+ * checks that the location belongs to the operator (`assertOperatorAccess`).
+ */
+export function assertLocationAccess(
+  claims: Pick<AuthClaims, 'roles' | 'audience' | 'locationIds'>,
+  locationId: string,
+): void {
+  const admin =
+    claims.roles.includes('PLATFORM_ADMIN') &&
+    claims.audience === 'fleetos-admin';
+  const operatorAdmin =
+    claims.roles.includes('OPERATOR_ADMIN') &&
+    claims.audience === 'fleetos-fleet';
+  const staff =
+    claims.roles.includes('OPERATOR_STAFF') &&
+    claims.audience === 'fleetos-fleet' &&
+    (claims.locationIds ?? []).includes(locationId);
+  if (!admin && !operatorAdmin && !staff) {
+    throw problem('NOT_FOUND', 404, 'Not found');
+  }
+}
+
 const PERMISSION_KEY = 'fleetos:permission';
 
 @Injectable()
@@ -219,9 +252,12 @@ export class PermissionGuard implements CanActivate {
   }
 }
 
-/** Verifies the Bearer token, then requires the permission. Put it on a controller or a route. */
+/**
+ * Requires the permission on a controller or a route. The claims must already be on the request:
+ * put an authentication guard (`JwksAuthGuard`, or Identity's own) on the controller so it runs first.
+ */
 export const RequirePermission = (permission: Permission) =>
   applyDecorators(
     SetMetadata(PERMISSION_KEY, permission),
-    UseGuards(AccessGuard, PermissionGuard),
+    UseGuards(PermissionGuard),
   );

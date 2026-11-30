@@ -7,6 +7,7 @@ import {
   randomBytes,
 } from 'node:crypto';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import { type AuthClaims, ISSUER, claimsFromPayload } from '@fleetos/auth';
 import { logger, problem } from '@fleetos/nest-kit';
 import {
   type JWK,
@@ -17,7 +18,6 @@ import {
 } from 'jose';
 import { CONFIG, type Config } from './config';
 
-export const ISSUER = 'fleetos-identity';
 export const ACCESS_TOKEN_SECONDS = 900;
 
 export const CLIENTS = ['web', 'fleet', 'admin'] as const;
@@ -25,17 +25,6 @@ export type Client = (typeof CLIENTS)[number];
 export const audienceOf = (client: Client): string => `fleetos-${client}`;
 export const clientOf = (audience: string): Client =>
   audience.replace('fleetos-', '') as Client;
-
-export interface AuthClaims {
-  userId: string;
-  sid: string;
-  roles: string[];
-  /** Admin permission groups (platform admins only). */
-  groups: string[];
-  /** The operator an operator-role user belongs to. */
-  operatorId?: string;
-  audience: string;
-}
 
 /** 256-bit random token (refresh, verification, reset): the value for the client and the SHA-256 we store. */
 export function newOpaqueToken(): { token: string; hash: string } {
@@ -112,23 +101,7 @@ export class TokenService implements OnModuleInit {
         issuer: ISSUER,
         audience: CLIENTS.map(audienceOf),
       });
-      const { sub, sid, roles, aud, groups, opr } = payload;
-      if (
-        typeof sub !== 'string' ||
-        typeof sid !== 'string' ||
-        !Array.isArray(roles) ||
-        typeof aud !== 'string'
-      ) {
-        throw new Error('missing claims');
-      }
-      return {
-        userId: sub,
-        sid,
-        roles: roles.map(String),
-        groups: Array.isArray(groups) ? groups.map(String) : [],
-        ...(typeof opr === 'string' && { operatorId: opr }),
-        audience: aud,
-      };
+      return claimsFromPayload(payload);
     } catch {
       throw problem('UNAUTHENTICATED', 401, 'Authentication required');
     }

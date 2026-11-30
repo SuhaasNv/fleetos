@@ -3,6 +3,7 @@ import {
   ADMIN_PERMISSIONS,
   GROUP_PERMISSIONS,
   ROLE_PERMISSIONS,
+  assertLocationAccess,
   assertOperatorAccess,
   hasPermission,
   permissionsOf,
@@ -27,13 +28,14 @@ describe('roles and permissions (FR-IAM-012)', () => {
     expect(p.has('account:manage')).toBe(true);
   });
 
-  it('no customer or operator role is mapped to an admin permission', () => {
+  it('no customer or operator role is mapped to an admin permission, except the shared fleet ones', () => {
     for (const role of [
       'CUSTOMER',
       'OPERATOR_ADMIN',
       'OPERATOR_STAFF',
     ] as const) {
       for (const name of ROLE_PERMISSIONS[role]) {
+        if (name === 'fleet:read' || name === 'fleet:manage') continue;
         expect(ADMIN_PERMISSIONS as readonly string[]).not.toContain(name);
       }
     }
@@ -93,6 +95,44 @@ describe('roles and permissions (FR-IAM-012)', () => {
   });
 });
 
+describe('fleet permissions (sprint 4)', () => {
+  const fleet = (role: string) => claims([role], 'fleetos-fleet');
+
+  it('operator admin reads and manages the fleet and staff; staff only reads', () => {
+    for (const p of ['fleet:read', 'fleet:manage', 'operator:staff'] as const) {
+      expect(hasPermission(fleet('OPERATOR_ADMIN'), p)).toBe(true);
+    }
+    expect(hasPermission(fleet('OPERATOR_STAFF'), 'fleet:read')).toBe(true);
+    expect(hasPermission(fleet('OPERATOR_STAFF'), 'fleet:manage')).toBe(false);
+    expect(hasPermission(fleet('OPERATOR_STAFF'), 'operator:staff')).toBe(
+      false,
+    );
+    expect(
+      hasPermission(claims(['CUSTOMER'], 'fleetos-web'), 'fleet:read'),
+    ).toBe(false);
+  });
+
+  it('operator roles lose the fleet permissions outside the fleet audience', () => {
+    expect(
+      hasPermission(claims(['OPERATOR_ADMIN'], 'fleetos-web'), 'fleet:read'),
+    ).toBe(false);
+    expect(
+      hasPermission(claims(['OPERATOR_STAFF'], 'fleetos-admin'), 'fleet:read'),
+    ).toBe(false);
+  });
+
+  it('platform admin groups OPERATIONS and SUPER_ADMIN manage operators and categories', () => {
+    for (const g of ['OPERATIONS', 'SUPER_ADMIN']) {
+      expect(hasPermission(admin(g), 'operators:manage')).toBe(true);
+      expect(hasPermission(admin(g), 'categories:manage')).toBe(true);
+    }
+    for (const g of ['SUPPORT', 'FINANCE']) {
+      expect(hasPermission(admin(g), 'categories:manage')).toBe(false);
+    }
+    expect(hasPermission(admin(), 'categories:manage')).toBe(false);
+  });
+});
+
 describe('operator scoping (NFR-SEC-005)', () => {
   const op = claims(['OPERATOR_ADMIN'], 'fleetos-fleet', [], 'op-1');
   const notFound = expect.objectContaining({ status: 404, code: 'NOT_FOUND' });
@@ -112,6 +152,37 @@ describe('operator scoping (NFR-SEC-005)', () => {
     ).toThrow(notFound);
     expect(() =>
       assertOperatorAccess(claims(['OPERATOR_ADMIN'], 'fleetos-fleet'), 'op-1'),
+    ).toThrow(notFound);
+  });
+});
+
+describe('location scoping (NFR-SEC-005)', () => {
+  const notFound = expect.objectContaining({ status: 404, code: 'NOT_FOUND' });
+  const staff = {
+    ...claims(['OPERATOR_STAFF'], 'fleetos-fleet', [], 'op-1'),
+    locationIds: ['loc-1'],
+  };
+
+  it('lets staff reach an assigned location only', () => {
+    expect(() => assertLocationAccess(staff, 'loc-1')).not.toThrow();
+    expect(() => assertLocationAccess(staff, 'loc-2')).toThrow(notFound);
+    expect(() =>
+      assertLocationAccess({ ...staff, locationIds: undefined }, 'loc-1'),
+    ).toThrow(notFound);
+  });
+
+  it('lets an operator admin and a platform admin through', () => {
+    const op = claims(['OPERATOR_ADMIN'], 'fleetos-fleet', [], 'op-1');
+    expect(() => assertLocationAccess(op, 'loc-9')).not.toThrow();
+    expect(() => assertLocationAccess(admin('SUPPORT'), 'loc-9')).not.toThrow();
+  });
+
+  it('answers 404 for a customer or a token from the wrong app', () => {
+    expect(() =>
+      assertLocationAccess(claims(['CUSTOMER'], 'fleetos-web'), 'loc-1'),
+    ).toThrow(notFound);
+    expect(() =>
+      assertLocationAccess({ ...staff, audience: 'fleetos-web' }, 'loc-1'),
     ).toThrow(notFound);
   });
 });
