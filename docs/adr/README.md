@@ -27,6 +27,7 @@ An ADR records one significant decision: the situation, the options, what was ch
 | [0019](0019-read-models-for-admin-and-analytics.md) | Read models for admin views, analytics and audit without extra services | Accepted |
 | [0020](0020-argon2id-parameters.md) | Argon2id parameters from a benchmark: 192 MiB, 2 iterations, parallelism 1 | Accepted |
 | [0021](0021-google-sign-in.md) | Google sign-in with OpenID Connect, handled by Identity | Accepted |
+| [0022](0022-vehicle-photo-storage.md) | Vehicle photos: local files now, DigitalOcean Spaces with the cluster | Proposed |
 
 ## Template
 

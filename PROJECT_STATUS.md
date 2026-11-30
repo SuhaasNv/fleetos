@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Last updated | 2026-11-29 |
-| Current phase | Implementation: Sprint 3 (Identity and authentication) next |
-| Current sprint | Sprint 2 closed 2026-11-29 (review and retro in [Sprint 2](docs/project/sprint-02.md)). Sprints 1 and 2 done |
+| Last updated | 2026-11-30 |
+| Current phase | Implementation: Sprint 4 (Fleet management) planned |
+| Current sprint | Sprint 3 closed 2026-11-30 (review and retro in [Sprint 3](docs/project/sprint-03.md)). Sprints 1 to 3 done; [Sprint 4 plan](docs/project/sprint-04.md) waiting for the owner's go |
 | Next gate | G3 before Sprint 5 (broker). DigitalOcean cluster deferred to Sprint 10, after a working MVP (ADJ-14, owner decision 2026-11-29). **G2 approved 2026-11-28** |
-| Readiness level | Local development: monorepo, empty identity-service, Docker Compose profiles and CI green on GitHub. No hosted environment (cluster deferred to Sprint 10). |
+| Readiness level | Local development: identity, gateway and notification services plus the customer web app run end to end on Docker Compose; CI green on GitHub. No hosted environment (cluster deferred to Sprint 10). |
 
 ## Completed
 
@@ -15,6 +15,7 @@
 - 2026-11-28: [API contracts](docs/api/README.md) (conventions, error codes, endpoint catalogue, OpenAPI drafts for booking and payment), [event contracts](docs/architecture/05-events.md) and [sequence diagrams](docs/architecture/06-sequences.md) for the five critical flows.
 - 2026-11-28: [STRIDE threat model](docs/security/threat-model.md), [component diagrams](docs/architecture/07-components.md) and [design tokens](docs/design/tokens.md) with measured contrast. **Sprint 2 Part A complete. Gate G2 approved by the owner on 2026-11-28; ADRs 0002 to 0019 accepted.**
 - 2026-11-28: Logo concepts A Booked F, B Key tag, C The bay (`docs/design/brand/logo-concepts/`); BMW M4 photo cut out with macOS Vision and placed in direction H's hero with logo A.
+- 2026-11-30: **Sprint 3 done**: identity and authentication (Argon2id, rotating refresh tokens, throttling, reset), gateway, notification minimum, customer web with the sky-card sign-in and animated verified badge, Google sign-in (ADR-0021), roles and permissions, admin TOTP with recovery codes, your sessions and the account page. 263 backend and 33 web tests; verified end to end; pushed with the owner's yes, CI green. See [Sprint 3](docs/project/sprint-03.md).
 - 2026-11-29: **Sprint 2 Part B foundation built locally** (B2 to B6): pnpm + Turborepo monorepo, empty identity-service, CI workflows, Docker Compose profiles with measured memory, Terraform skeleton (never applied), Helm chart and GitOps layout. See [Sprint 2](docs/project/sprint-02.md#part-b-verification-2026-11-29-local). GitHub environments `dev`, `staging`, `production` set up (B7; staging and production need the owner's approval). Pushed on 2026-11-29 to the public repository [SuhaasNv/fleetos](https://github.com/SuhaasNv/fleetos) with the owner's yes.
 - 2026-11-28: Owner chose logo **A Booked F**. [Logo kit and guidelines](docs/design/brand/README.md): symbol, small-size cut, horizontal, stacked, wordmark and reversed lockups, one-colour variants, web icon set, presentation board. 14 car photos identified and cut out ([cars](docs/design/photos/cars/README.md)); direction H now shows real cars.
 
@@ -107,4 +108,5 @@ Architecture decisions (microservices, NestJS, database per service, Redpanda, R
 
 ## Next steps
 
-1. Sprint 3 planning: Identity and authentication (E1), with the Notification minimum for verification and reset emails; all local on Docker Compose.
+1. Owner's go to start Sprint 4 (Fleet management) as planned in [Sprint 4](docs/project/sprint-04.md).
+2. Owner decisions left open in the Sprint 3 review: block platform admins from the customer app, and whether promoted admins keep their customer role.

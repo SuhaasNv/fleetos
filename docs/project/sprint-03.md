@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Dates | Started 2026-11-29 (ahead of the planned 2026-12-28, at full capacity, owner decision); planned end 2026-12-12 |
-| Status | In progress |
+| Dates | Started 2026-11-29 (ahead of the planned 2026-12-28, at full capacity, owner decision); closed 2026-11-30 |
+| Status | Done. All stories built, verified end to end and pushed to `main` (CI green) |
 | Notion | [Sprint 3](https://app.notion.com/p/426339c78c3381ddbff7d61fd174e3bb): backlog, status and acceptance criteria live there |
 | Related | [ADR-0012 tokens](../adr/0012-authentication-tokens.md) · [Identity ERD](../architecture/04-data-model.md#1-identity-identity_db) · [API conventions](../api/README.md) · [NFR-SEC-001 Argon2id](../requirements/non-functional-requirements.md#nfr-sec-001-password-hashing-with-argon2id-mandatory) |
 
@@ -139,3 +139,23 @@ The [Definition of Done in Notion](https://app.notion.com/p/426339c78c33816eaaa6
 
 - Scope is 44 points (R-24 capacity): wave 2 (stories 16, 38, 50) moves to Sprint 4 if wave 1 runs long.
 - Disk space: check at least 10 GB free before Docker work (Sprint 2 retro).
+
+## Sprint review (2026-11-30)
+
+| Item | Result |
+|---|---|
+| Sprint goal met | Yes. Register, verify, sign in, stay signed in, sign out and reset work from the customer web app through the gateway, with Argon2id and rotating refresh tokens, all on Docker Compose |
+| Demo | Run end to end against the real services (not mocks): register, verification email in Mailpit, verify, sign in, refresh survives a reload, sign out, forgot and reset, old password refused; ten wrong passwords block the account from that IP for 15 minutes with an email; Google sign-in in the owner's Chrome; admin TOTP enrolment and sign-in with one-time recovery codes; "sign out of all other devices" ends the other sessions |
+| Delivered | Stories 11 to 18, 38 and 50, plus the service kit, the minimal notification service, Google sign-in (ADR-0021), Argon2id parameters from a benchmark (ADR-0020: 192 MiB, 2 iterations, about 164 ms), roles and permissions, and the account page. Tests: 263 backend (identity 157, gateway 39, notification 21, kit 13) and 33 web |
+| Changes requested by the owner | Sign-in page in the Ebolt sky-card style; "Continue with Google"; verified screen centred, then an animated seal badge (dot grows into the badge, check draws, ring pulses); background rings that radiate slowly; every document and story kept in Notion |
+| Open decisions | A platform admin can sign in to the customer app without TOTP (that token has no admin permissions); a customer promoted to admin keeps both roles in the admin token. Both left as built until the owner decides |
+| Not done | No Docker images for gateway and notification yet; the identity image needs a migration step; no automated end-to-end test in CI |
+
+## Retrospective
+
+| Went well | Did not go well | One change for Sprint 4 |
+|---|---|---|
+| Contracts written into this document before building let three builders work in parallel with only small integration fixes | One of my CSS edits deleted the input, divider and Google button styles; the owner saw the broken sign-in page before I did | After any style change, screenshot every screen that shares the stylesheet at 375 and 1280 px before reporting |
+| Running the real stack end to end caught four bugs that unit tests could not: two services overwriting one shared Prisma client, an empty JWT key in `.env.example` stopping Identity, a missing `unblockAt` field, and an 8-second Mailpit delay | Those four bugs were found by hand; CI only runs each service's own tests | Add an automated end-to-end smoke test (real services, real database, a browser) to CI |
+| Owner feedback on the UI was fast and specific, with reference images | A client secret was pasted into chat | Ask for secrets as a file path, never as text, and write them straight into git-ignored `.env` files |
+
