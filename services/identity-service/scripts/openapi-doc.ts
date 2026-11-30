@@ -386,7 +386,7 @@ registry.registerPath({
   method: 'patch',
   path: '/v1/fleet/staff/{userId}',
   summary:
-    "Change a staff member's locations, or deactivate them: the staff role and locations are removed and their fleet sessions end at once. Existing access tokens keep their old loc until they expire (15 minutes) unless the person is deactivated.",
+    "Change a staff member's locations, or deactivate them. Either change ends that person's fleet sessions at once, so the new locations apply from their next sign-in; deactivating also removes the staff role.",
   security: secured,
   request: {
     params: z.object({ userId: z.uuid() }),
