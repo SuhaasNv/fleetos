@@ -16,7 +16,7 @@ import {
 
 interface StaffList {
   items: StaffMember[];
-  invitations?: StaffInvitation[];
+  pendingInvitations?: StaffInvitation[];
 }
 
 function LocationChecks({
@@ -95,7 +95,7 @@ export function Staff() {
       .map((i) => allLocations.find((l) => l.id === i)?.name ?? 'Unknown')
       .join(', ') || 'No locations';
   const staff = list.data.data.items;
-  const pending = list.data.data.invitations ?? [];
+  const pending = list.data.data.pendingInvitations ?? [];
 
   function onInvite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

@@ -110,6 +110,6 @@ export const server = setupServer(
     HttpResponse.json({ items: [] }),
   ),
   http.get('/v1/fleet/staff', () =>
-    HttpResponse.json({ items: [], invitations: [] }),
+    HttpResponse.json({ items: [], pendingInvitations: [] }),
   ),
 );
