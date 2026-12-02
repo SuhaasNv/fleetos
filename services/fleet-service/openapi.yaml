@@ -1,0 +1,4149 @@
+openapi: 3.1.0
+info:
+  title: FleetOS Fleet Service
+  version: 0.1.0
+  description: Public paths are served through the gateway. Errors are RFC 9457
+    problem details. Lists are cursor-paginated (`limit` at most 50).
+servers:
+  - url: http://localhost:4002
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Problem:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+        detail:
+          type: string
+        correlationId:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              code:
+                type: string
+              message:
+                type: string
+            required:
+              - field
+              - code
+              - message
+      required:
+        - type
+        - title
+        - status
+        - code
+        - correlationId
+        - errors
+  parameters: {}
+paths:
+  /v1/catalog/categories:
+    get:
+      summary: Vehicle categories
+      responses:
+        '200':
+          description: Categories in display order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        displayOrder:
+                          type: integer
+                      required:
+                        - id
+                        - name
+                        - description
+                        - displayOrder
+                  nextCursor:
+                    type:
+                      - string
+                      - 'null'
+                required:
+                  - items
+                  - nextCursor
+  /v1/catalog/locations:
+    get:
+      summary: Active locations of active operators
+      parameters:
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+            maxLength: 100
+          required: false
+          name: cursor
+          in: query
+      responses:
+        '200':
+          description: Locations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        operatorId:
+                          type: string
+                          format: uuid
+                        operatorName:
+                          type: string
+                        name:
+                          type: string
+                        address:
+                          type: string
+                        latitude:
+                          type: number
+                        longitude:
+                          type: number
+                        timezone:
+                          type: string
+                        openingHours:
+                          type: object
+                          properties:
+                            mon:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  open:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                  close:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                required:
+                                  - open
+                                  - close
+                              maxItems: 4
+                            tue:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  open:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                  close:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                required:
+                                  - open
+                                  - close
+                              maxItems: 4
+                            wed:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  open:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                  close:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                required:
+                                  - open
+                                  - close
+                              maxItems: 4
+                            thu:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  open:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                  close:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                required:
+                                  - open
+                                  - close
+                              maxItems: 4
+                            fri:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  open:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                  close:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                required:
+                                  - open
+                                  - close
+                              maxItems: 4
+                            sat:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  open:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                  close:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                required:
+                                  - open
+                                  - close
+                              maxItems: 4
+                            sun:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  open:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                  close:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                required:
+                                  - open
+                                  - close
+                              maxItems: 4
+                          required:
+                            - mon
+                            - tue
+                            - wed
+                            - thu
+                            - fri
+                            - sat
+                            - sun
+                      required:
+                        - id
+                        - operatorId
+                        - operatorName
+                        - name
+                        - address
+                        - latitude
+                        - longitude
+                        - timezone
+                        - openingHours
+                  nextCursor:
+                    type:
+                      - string
+                      - 'null'
+                required:
+                  - items
+                  - nextCursor
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/catalog/photos/{key}:
+    get:
+      summary: A vehicle photo (WebP); cached for a year, keys never change
+      parameters:
+        - schema:
+            type: string
+            description: '`<vehicleId>/<uuid>-1600.webp` or `-400.webp`'
+          required: true
+          description: '`<vehicleId>/<uuid>-1600.webp` or `-400.webp`'
+          name: key
+          in: path
+      responses:
+        '200':
+          description: image/webp
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/fleet/operator:
+    get:
+      summary: Own operator profile (fleet:read)
+      security: &a1
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profile
+          headers: &a2
+            ETag:
+              description: Version of the record, `"v<version>"`; send it back as If-Match
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                      - INVITED
+                      - ACTIVE
+                      - SUSPENDED
+                  contactEmail:
+                    type: string
+                  contactPhone:
+                    type:
+                      - string
+                      - 'null'
+                  turnaroundBufferMinutes:
+                    type: integer
+                  version:
+                    type: integer
+                  createdAt:
+                    type: string
+                required:
+                  - id
+                  - name
+                  - status
+                  - contactEmail
+                  - contactPhone
+                  - turnaroundBufferMinutes
+                  - version
+                  - createdAt
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    patch:
+      summary: Edit profile and turnaround buffer (0 to 1440 minutes, RULE-09)
+        (fleet:manage)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            description: 'Optional: `"v<version>"`; 412 when the record changed'
+          required: false
+          description: 'Optional: `"v<version>"`; 412 when the record changed'
+          name: If-Match
+          in: header
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                contactEmail:
+                  type: string
+                  maxLength: 254
+                  format: email
+                contactPhone:
+                  type:
+                    - string
+                    - 'null'
+                  minLength: 5
+                  maxLength: 30
+                turnaroundBufferMinutes:
+                  type: integer
+                  minimum: 0
+                  maximum: 1440
+      responses:
+        '200':
+          description: Updated
+          headers: *a2
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                      - INVITED
+                      - ACTIVE
+                      - SUSPENDED
+                  contactEmail:
+                    type: string
+                  contactPhone:
+                    type:
+                      - string
+                      - 'null'
+                  turnaroundBufferMinutes:
+                    type: integer
+                  version:
+                    type: integer
+                  createdAt:
+                    type: string
+                required:
+                  - id
+                  - name
+                  - status
+                  - contactEmail
+                  - contactPhone
+                  - turnaroundBufferMinutes
+                  - version
+                  - createdAt
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '412':
+          description: PRECONDITION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/fleet/locations:
+    get:
+      summary: List locations (staff only see their assigned locations) (fleet:read)
+      security: *a1
+      parameters:
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+            maxLength: 100
+          required: false
+          name: cursor
+          in: query
+      responses:
+        '200':
+          description: Locations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        operatorId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        address:
+                          type: string
+                        latitude:
+                          type: number
+                        longitude:
+                          type: number
+                        timezone:
+                          type: string
+                        openingHours:
+                          type: object
+                          properties:
+                            mon:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  open:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                  close:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                required:
+                                  - open
+                                  - close
+                              maxItems: 4
+                            tue:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  open:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                  close:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                required:
+                                  - open
+                                  - close
+                              maxItems: 4
+                            wed:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  open:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                  close:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                required:
+                                  - open
+                                  - close
+                              maxItems: 4
+                            thu:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  open:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                  close:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                required:
+                                  - open
+                                  - close
+                              maxItems: 4
+                            fri:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  open:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                  close:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                required:
+                                  - open
+                                  - close
+                              maxItems: 4
+                            sat:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  open:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                  close:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                required:
+                                  - open
+                                  - close
+                              maxItems: 4
+                            sun:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  open:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                  close:
+                                    type: string
+                                    pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                                required:
+                                  - open
+                                  - close
+                              maxItems: 4
+                          required:
+                            - mon
+                            - tue
+                            - wed
+                            - thu
+                            - fri
+                            - sat
+                            - sun
+                        contactPhone:
+                          type:
+                            - string
+                            - 'null'
+                        active:
+                          type: boolean
+                        version:
+                          type: integer
+                      required:
+                        - id
+                        - operatorId
+                        - name
+                        - address
+                        - latitude
+                        - longitude
+                        - timezone
+                        - openingHours
+                        - contactPhone
+                        - active
+                        - version
+                  nextCursor:
+                    type:
+                      - string
+                      - 'null'
+                required:
+                  - items
+                  - nextCursor
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      summary: Create a location (fleet:manage)
+      security: *a1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                address:
+                  type: string
+                  minLength: 1
+                  maxLength: 300
+                latitude:
+                  type: number
+                  minimum: -90
+                  maximum: 90
+                longitude:
+                  type: number
+                  minimum: -180
+                  maximum: 180
+                timezone:
+                  type: string
+                openingHours:
+                  type: object
+                  properties:
+                    mon:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          open:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          close:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                        required:
+                          - open
+                          - close
+                      maxItems: 4
+                    tue:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          open:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          close:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                        required:
+                          - open
+                          - close
+                      maxItems: 4
+                    wed:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          open:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          close:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                        required:
+                          - open
+                          - close
+                      maxItems: 4
+                    thu:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          open:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          close:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                        required:
+                          - open
+                          - close
+                      maxItems: 4
+                    fri:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          open:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          close:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                        required:
+                          - open
+                          - close
+                      maxItems: 4
+                    sat:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          open:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          close:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                        required:
+                          - open
+                          - close
+                      maxItems: 4
+                    sun:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          open:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          close:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                        required:
+                          - open
+                          - close
+                      maxItems: 4
+                  required:
+                    - mon
+                    - tue
+                    - wed
+                    - thu
+                    - fri
+                    - sat
+                    - sun
+                contactPhone:
+                  type: string
+                  minLength: 5
+                  maxLength: 30
+                active:
+                  type: boolean
+                  default: true
+              required:
+                - name
+                - address
+                - latitude
+                - longitude
+                - timezone
+                - openingHours
+      responses:
+        '201':
+          description: Created
+          headers: *a2
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  operatorId:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  address:
+                    type: string
+                  latitude:
+                    type: number
+                  longitude:
+                    type: number
+                  timezone:
+                    type: string
+                  openingHours:
+                    type: object
+                    properties:
+                      mon:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      tue:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      wed:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      thu:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      fri:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      sat:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      sun:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                    required:
+                      - mon
+                      - tue
+                      - wed
+                      - thu
+                      - fri
+                      - sat
+                      - sun
+                  contactPhone:
+                    type:
+                      - string
+                      - 'null'
+                  active:
+                    type: boolean
+                  version:
+                    type: integer
+                required:
+                  - id
+                  - operatorId
+                  - name
+                  - address
+                  - latitude
+                  - longitude
+                  - timezone
+                  - openingHours
+                  - contactPhone
+                  - active
+                  - version
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/fleet/locations/{id}:
+    get:
+      summary: One location (fleet:read)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        '200':
+          description: Location
+          headers: *a2
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  operatorId:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  address:
+                    type: string
+                  latitude:
+                    type: number
+                  longitude:
+                    type: number
+                  timezone:
+                    type: string
+                  openingHours:
+                    type: object
+                    properties:
+                      mon:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      tue:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      wed:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      thu:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      fri:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      sat:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      sun:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                    required:
+                      - mon
+                      - tue
+                      - wed
+                      - thu
+                      - fri
+                      - sat
+                      - sun
+                  contactPhone:
+                    type:
+                      - string
+                      - 'null'
+                  active:
+                    type: boolean
+                  version:
+                    type: integer
+                required:
+                  - id
+                  - operatorId
+                  - name
+                  - address
+                  - latitude
+                  - longitude
+                  - timezone
+                  - openingHours
+                  - contactPhone
+                  - active
+                  - version
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    patch:
+      summary: Edit or deactivate a location (fleet:manage)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+        - schema:
+            type: string
+            description: 'Optional: `"v<version>"`; 412 when the record changed'
+          required: false
+          description: 'Optional: `"v<version>"`; 412 when the record changed'
+          name: If-Match
+          in: header
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                address:
+                  type: string
+                  minLength: 1
+                  maxLength: 300
+                latitude:
+                  type: number
+                  minimum: -90
+                  maximum: 90
+                longitude:
+                  type: number
+                  minimum: -180
+                  maximum: 180
+                timezone:
+                  type: string
+                openingHours:
+                  type: object
+                  properties:
+                    mon:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          open:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          close:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                        required:
+                          - open
+                          - close
+                      maxItems: 4
+                    tue:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          open:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          close:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                        required:
+                          - open
+                          - close
+                      maxItems: 4
+                    wed:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          open:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          close:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                        required:
+                          - open
+                          - close
+                      maxItems: 4
+                    thu:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          open:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          close:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                        required:
+                          - open
+                          - close
+                      maxItems: 4
+                    fri:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          open:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          close:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                        required:
+                          - open
+                          - close
+                      maxItems: 4
+                    sat:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          open:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          close:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                        required:
+                          - open
+                          - close
+                      maxItems: 4
+                    sun:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          open:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          close:
+                            type: string
+                            pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                        required:
+                          - open
+                          - close
+                      maxItems: 4
+                  required:
+                    - mon
+                    - tue
+                    - wed
+                    - thu
+                    - fri
+                    - sat
+                    - sun
+                contactPhone:
+                  type:
+                    - string
+                    - 'null'
+                  minLength: 5
+                  maxLength: 30
+                active:
+                  type: boolean
+      responses:
+        '200':
+          description: Updated
+          headers: *a2
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  operatorId:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  address:
+                    type: string
+                  latitude:
+                    type: number
+                  longitude:
+                    type: number
+                  timezone:
+                    type: string
+                  openingHours:
+                    type: object
+                    properties:
+                      mon:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      tue:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      wed:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      thu:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      fri:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      sat:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                      sun:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                          required:
+                            - open
+                            - close
+                        maxItems: 4
+                    required:
+                      - mon
+                      - tue
+                      - wed
+                      - thu
+                      - fri
+                      - sat
+                      - sun
+                  contactPhone:
+                    type:
+                      - string
+                      - 'null'
+                  active:
+                    type: boolean
+                  version:
+                    type: integer
+                required:
+                  - id
+                  - operatorId
+                  - name
+                  - address
+                  - latitude
+                  - longitude
+                  - timezone
+                  - openingHours
+                  - contactPhone
+                  - active
+                  - version
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '412':
+          description: PRECONDITION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/fleet/vehicles:
+    get:
+      summary:
+        List vehicles with filters (staff only see their assigned locations)
+        (fleet:read)
+      security: *a1
+      parameters:
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+            maxLength: 100
+          required: false
+          name: cursor
+          in: query
+        - schema:
+            type: string
+            format: uuid
+          required: false
+          name: location
+          in: query
+        - schema:
+            type: string
+            format: uuid
+          required: false
+          name: category
+          in: query
+        - schema:
+            type: string
+            enum:
+              - ACTIVE
+              - IN_MAINTENANCE
+              - RETIRED
+          required: false
+          name: status
+          in: query
+        - schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          required: false
+          name: listed
+          in: query
+        - schema:
+            type: string
+            minLength: 1
+            maxLength: 60
+          required: false
+          name: q
+          in: query
+      responses:
+        '200':
+          description: Vehicles, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        operatorId:
+                          type: string
+                          format: uuid
+                        locationId:
+                          type: string
+                          format: uuid
+                        categoryId:
+                          type: string
+                          format: uuid
+                        registrationNumber:
+                          type: string
+                        make:
+                          type: string
+                        model:
+                          type: string
+                        year:
+                          type: integer
+                        transmission:
+                          type:
+                            - string
+                            - 'null'
+                          enum:
+                            - AUTOMATIC
+                            - MANUAL
+                            - null
+                        fuelType:
+                          type:
+                            - string
+                            - 'null'
+                          enum:
+                            - PETROL
+                            - DIESEL
+                            - HYBRID
+                            - ELECTRIC
+                            - null
+                        seats:
+                          type:
+                            - integer
+                            - 'null'
+                        doors:
+                          type:
+                            - integer
+                            - 'null'
+                        luggage:
+                          type:
+                            - integer
+                            - 'null'
+                        description:
+                          type:
+                            - string
+                            - 'null'
+                        dailyRate:
+                          type: object
+                          properties:
+                            amountMinor:
+                              type: integer
+                              exclusiveMinimum: 0
+                              maximum: 100000000
+                            currency:
+                              type: string
+                              enum:
+                                - SGD
+                          required:
+                            - amountMinor
+                            - currency
+                        status:
+                          type: string
+                          enum:
+                            - ACTIVE
+                            - IN_MAINTENANCE
+                            - RETIRED
+                        listed:
+                          type: boolean
+                        retiredAt:
+                          type:
+                            - string
+                            - 'null'
+                        version:
+                          type: integer
+                        createdAt:
+                          type: string
+                        photos:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                                format: uuid
+                              key:
+                                type: string
+                              position:
+                                type: integer
+                              isCover:
+                                type: boolean
+                              url:
+                                type: string
+                              thumbnailUrl:
+                                type: string
+                            required:
+                              - id
+                              - key
+                              - position
+                              - isCover
+                              - url
+                              - thumbnailUrl
+                      required:
+                        - id
+                        - operatorId
+                        - locationId
+                        - categoryId
+                        - registrationNumber
+                        - make
+                        - model
+                        - year
+                        - transmission
+                        - fuelType
+                        - seats
+                        - doors
+                        - luggage
+                        - description
+                        - dailyRate
+                        - status
+                        - listed
+                        - retiredAt
+                        - version
+                        - createdAt
+                        - photos
+                  nextCursor:
+                    type:
+                      - string
+                      - 'null'
+                required:
+                  - items
+                  - nextCursor
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      summary: Create an unlisted vehicle (fleet:manage)
+      security: *a1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                registrationNumber:
+                  type: string
+                make:
+                  type: string
+                  minLength: 1
+                  maxLength: 60
+                model:
+                  type: string
+                  minLength: 1
+                  maxLength: 60
+                year:
+                  type: integer
+                  minimum: 1980
+                  maximum: 2100
+                categoryId:
+                  type: string
+                  format: uuid
+                locationId:
+                  type: string
+                  format: uuid
+                dailyRate:
+                  type: object
+                  properties:
+                    amountMinor:
+                      type: integer
+                      exclusiveMinimum: 0
+                      maximum: 100000000
+                    currency:
+                      type: string
+                      enum:
+                        - SGD
+                  required:
+                    - amountMinor
+                    - currency
+                transmission:
+                  type: string
+                  enum:
+                    - AUTOMATIC
+                    - MANUAL
+                fuelType:
+                  type: string
+                  enum:
+                    - PETROL
+                    - DIESEL
+                    - HYBRID
+                    - ELECTRIC
+                seats:
+                  type: integer
+                  minimum: 1
+                  maximum: 20
+                doors:
+                  type: integer
+                  minimum: 1
+                  maximum: 6
+                luggage:
+                  type: integer
+                  minimum: 0
+                  maximum: 20
+                description:
+                  type: string
+                  minLength: 1
+                  maxLength: 2000
+              required:
+                - registrationNumber
+                - make
+                - model
+                - year
+                - categoryId
+                - locationId
+                - dailyRate
+      responses:
+        '201':
+          description: Created
+          headers: *a2
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  operatorId:
+                    type: string
+                    format: uuid
+                  locationId:
+                    type: string
+                    format: uuid
+                  categoryId:
+                    type: string
+                    format: uuid
+                  registrationNumber:
+                    type: string
+                  make:
+                    type: string
+                  model:
+                    type: string
+                  year:
+                    type: integer
+                  transmission:
+                    type:
+                      - string
+                      - 'null'
+                    enum:
+                      - AUTOMATIC
+                      - MANUAL
+                      - null
+                  fuelType:
+                    type:
+                      - string
+                      - 'null'
+                    enum:
+                      - PETROL
+                      - DIESEL
+                      - HYBRID
+                      - ELECTRIC
+                      - null
+                  seats:
+                    type:
+                      - integer
+                      - 'null'
+                  doors:
+                    type:
+                      - integer
+                      - 'null'
+                  luggage:
+                    type:
+                      - integer
+                      - 'null'
+                  description:
+                    type:
+                      - string
+                      - 'null'
+                  dailyRate:
+                    type: object
+                    properties:
+                      amountMinor:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 100000000
+                      currency:
+                        type: string
+                        enum:
+                          - SGD
+                    required:
+                      - amountMinor
+                      - currency
+                  status:
+                    type: string
+                    enum:
+                      - ACTIVE
+                      - IN_MAINTENANCE
+                      - RETIRED
+                  listed:
+                    type: boolean
+                  retiredAt:
+                    type:
+                      - string
+                      - 'null'
+                  version:
+                    type: integer
+                  createdAt:
+                    type: string
+                  photos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        key:
+                          type: string
+                        position:
+                          type: integer
+                        isCover:
+                          type: boolean
+                        url:
+                          type: string
+                        thumbnailUrl:
+                          type: string
+                      required:
+                        - id
+                        - key
+                        - position
+                        - isCover
+                        - url
+                        - thumbnailUrl
+                required:
+                  - id
+                  - operatorId
+                  - locationId
+                  - categoryId
+                  - registrationNumber
+                  - make
+                  - model
+                  - year
+                  - transmission
+                  - fuelType
+                  - seats
+                  - doors
+                  - luggage
+                  - description
+                  - dailyRate
+                  - status
+                  - listed
+                  - retiredAt
+                  - version
+                  - createdAt
+                  - photos
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: REGISTRATION_TAKEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/fleet/vehicles/{id}:
+    get:
+      summary: One vehicle with photos (fleet:read)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        '200':
+          description: Vehicle
+          headers: *a2
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  operatorId:
+                    type: string
+                    format: uuid
+                  locationId:
+                    type: string
+                    format: uuid
+                  categoryId:
+                    type: string
+                    format: uuid
+                  registrationNumber:
+                    type: string
+                  make:
+                    type: string
+                  model:
+                    type: string
+                  year:
+                    type: integer
+                  transmission:
+                    type:
+                      - string
+                      - 'null'
+                    enum:
+                      - AUTOMATIC
+                      - MANUAL
+                      - null
+                  fuelType:
+                    type:
+                      - string
+                      - 'null'
+                    enum:
+                      - PETROL
+                      - DIESEL
+                      - HYBRID
+                      - ELECTRIC
+                      - null
+                  seats:
+                    type:
+                      - integer
+                      - 'null'
+                  doors:
+                    type:
+                      - integer
+                      - 'null'
+                  luggage:
+                    type:
+                      - integer
+                      - 'null'
+                  description:
+                    type:
+                      - string
+                      - 'null'
+                  dailyRate:
+                    type: object
+                    properties:
+                      amountMinor:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 100000000
+                      currency:
+                        type: string
+                        enum:
+                          - SGD
+                    required:
+                      - amountMinor
+                      - currency
+                  status:
+                    type: string
+                    enum:
+                      - ACTIVE
+                      - IN_MAINTENANCE
+                      - RETIRED
+                  listed:
+                    type: boolean
+                  retiredAt:
+                    type:
+                      - string
+                      - 'null'
+                  version:
+                    type: integer
+                  createdAt:
+                    type: string
+                  photos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        key:
+                          type: string
+                        position:
+                          type: integer
+                        isCover:
+                          type: boolean
+                        url:
+                          type: string
+                        thumbnailUrl:
+                          type: string
+                      required:
+                        - id
+                        - key
+                        - position
+                        - isCover
+                        - url
+                        - thumbnailUrl
+                required:
+                  - id
+                  - operatorId
+                  - locationId
+                  - categoryId
+                  - registrationNumber
+                  - make
+                  - model
+                  - year
+                  - transmission
+                  - fuelType
+                  - seats
+                  - doors
+                  - luggage
+                  - description
+                  - dailyRate
+                  - status
+                  - listed
+                  - retiredAt
+                  - version
+                  - createdAt
+                  - photos
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    patch:
+      summary: Edit a vehicle (fleet:manage)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+        - schema:
+            type: string
+            description: 'Optional: `"v<version>"`; 412 when the record changed'
+          required: false
+          description: 'Optional: `"v<version>"`; 412 when the record changed'
+          name: If-Match
+          in: header
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                registrationNumber:
+                  type: string
+                make:
+                  type: string
+                  minLength: 1
+                  maxLength: 60
+                model:
+                  type: string
+                  minLength: 1
+                  maxLength: 60
+                year:
+                  type: integer
+                  minimum: 1980
+                  maximum: 2100
+                categoryId:
+                  type: string
+                  format: uuid
+                locationId:
+                  type: string
+                  format: uuid
+                dailyRate:
+                  type: object
+                  properties:
+                    amountMinor:
+                      type: integer
+                      exclusiveMinimum: 0
+                      maximum: 100000000
+                    currency:
+                      type: string
+                      enum:
+                        - SGD
+                  required:
+                    - amountMinor
+                    - currency
+                transmission:
+                  type:
+                    - string
+                    - 'null'
+                  enum:
+                    - AUTOMATIC
+                    - MANUAL
+                    - null
+                fuelType:
+                  type:
+                    - string
+                    - 'null'
+                  enum:
+                    - PETROL
+                    - DIESEL
+                    - HYBRID
+                    - ELECTRIC
+                    - null
+                seats:
+                  type:
+                    - integer
+                    - 'null'
+                  minimum: 1
+                  maximum: 20
+                doors:
+                  type:
+                    - integer
+                    - 'null'
+                  minimum: 1
+                  maximum: 6
+                luggage:
+                  type:
+                    - integer
+                    - 'null'
+                  minimum: 0
+                  maximum: 20
+                description:
+                  type:
+                    - string
+                    - 'null'
+                  minLength: 1
+                  maxLength: 2000
+      responses:
+        '200':
+          description: Updated
+          headers: *a2
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  operatorId:
+                    type: string
+                    format: uuid
+                  locationId:
+                    type: string
+                    format: uuid
+                  categoryId:
+                    type: string
+                    format: uuid
+                  registrationNumber:
+                    type: string
+                  make:
+                    type: string
+                  model:
+                    type: string
+                  year:
+                    type: integer
+                  transmission:
+                    type:
+                      - string
+                      - 'null'
+                    enum:
+                      - AUTOMATIC
+                      - MANUAL
+                      - null
+                  fuelType:
+                    type:
+                      - string
+                      - 'null'
+                    enum:
+                      - PETROL
+                      - DIESEL
+                      - HYBRID
+                      - ELECTRIC
+                      - null
+                  seats:
+                    type:
+                      - integer
+                      - 'null'
+                  doors:
+                    type:
+                      - integer
+                      - 'null'
+                  luggage:
+                    type:
+                      - integer
+                      - 'null'
+                  description:
+                    type:
+                      - string
+                      - 'null'
+                  dailyRate:
+                    type: object
+                    properties:
+                      amountMinor:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 100000000
+                      currency:
+                        type: string
+                        enum:
+                          - SGD
+                    required:
+                      - amountMinor
+                      - currency
+                  status:
+                    type: string
+                    enum:
+                      - ACTIVE
+                      - IN_MAINTENANCE
+                      - RETIRED
+                  listed:
+                    type: boolean
+                  retiredAt:
+                    type:
+                      - string
+                      - 'null'
+                  version:
+                    type: integer
+                  createdAt:
+                    type: string
+                  photos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        key:
+                          type: string
+                        position:
+                          type: integer
+                        isCover:
+                          type: boolean
+                        url:
+                          type: string
+                        thumbnailUrl:
+                          type: string
+                      required:
+                        - id
+                        - key
+                        - position
+                        - isCover
+                        - url
+                        - thumbnailUrl
+                required:
+                  - id
+                  - operatorId
+                  - locationId
+                  - categoryId
+                  - registrationNumber
+                  - make
+                  - model
+                  - year
+                  - transmission
+                  - fuelType
+                  - seats
+                  - doors
+                  - luggage
+                  - description
+                  - dailyRate
+                  - status
+                  - listed
+                  - retiredAt
+                  - version
+                  - createdAt
+                  - photos
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: REGISTRATION_TAKEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '412':
+          description: PRECONDITION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED or LISTING_INCOMPLETE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/fleet/vehicles/{id}/listing:
+    post:
+      summary: List the vehicle (RULE-31) (fleet:manage)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        '200':
+          description: Listed
+          headers: *a2
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  operatorId:
+                    type: string
+                    format: uuid
+                  locationId:
+                    type: string
+                    format: uuid
+                  categoryId:
+                    type: string
+                    format: uuid
+                  registrationNumber:
+                    type: string
+                  make:
+                    type: string
+                  model:
+                    type: string
+                  year:
+                    type: integer
+                  transmission:
+                    type:
+                      - string
+                      - 'null'
+                    enum:
+                      - AUTOMATIC
+                      - MANUAL
+                      - null
+                  fuelType:
+                    type:
+                      - string
+                      - 'null'
+                    enum:
+                      - PETROL
+                      - DIESEL
+                      - HYBRID
+                      - ELECTRIC
+                      - null
+                  seats:
+                    type:
+                      - integer
+                      - 'null'
+                  doors:
+                    type:
+                      - integer
+                      - 'null'
+                  luggage:
+                    type:
+                      - integer
+                      - 'null'
+                  description:
+                    type:
+                      - string
+                      - 'null'
+                  dailyRate:
+                    type: object
+                    properties:
+                      amountMinor:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 100000000
+                      currency:
+                        type: string
+                        enum:
+                          - SGD
+                    required:
+                      - amountMinor
+                      - currency
+                  status:
+                    type: string
+                    enum:
+                      - ACTIVE
+                      - IN_MAINTENANCE
+                      - RETIRED
+                  listed:
+                    type: boolean
+                  retiredAt:
+                    type:
+                      - string
+                      - 'null'
+                  version:
+                    type: integer
+                  createdAt:
+                    type: string
+                  photos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        key:
+                          type: string
+                        position:
+                          type: integer
+                        isCover:
+                          type: boolean
+                        url:
+                          type: string
+                        thumbnailUrl:
+                          type: string
+                      required:
+                        - id
+                        - key
+                        - position
+                        - isCover
+                        - url
+                        - thumbnailUrl
+                required:
+                  - id
+                  - operatorId
+                  - locationId
+                  - categoryId
+                  - registrationNumber
+                  - make
+                  - model
+                  - year
+                  - transmission
+                  - fuelType
+                  - seats
+                  - doors
+                  - luggage
+                  - description
+                  - dailyRate
+                  - status
+                  - listed
+                  - retiredAt
+                  - version
+                  - createdAt
+                  - photos
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: VEHICLE_RETIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description:
+            LISTING_INCOMPLETE (`errors` names the missing fields, including
+            coverPhoto)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      summary: Unlist the vehicle (fleet:manage)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        '200':
+          description: Unlisted
+          headers: *a2
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  operatorId:
+                    type: string
+                    format: uuid
+                  locationId:
+                    type: string
+                    format: uuid
+                  categoryId:
+                    type: string
+                    format: uuid
+                  registrationNumber:
+                    type: string
+                  make:
+                    type: string
+                  model:
+                    type: string
+                  year:
+                    type: integer
+                  transmission:
+                    type:
+                      - string
+                      - 'null'
+                    enum:
+                      - AUTOMATIC
+                      - MANUAL
+                      - null
+                  fuelType:
+                    type:
+                      - string
+                      - 'null'
+                    enum:
+                      - PETROL
+                      - DIESEL
+                      - HYBRID
+                      - ELECTRIC
+                      - null
+                  seats:
+                    type:
+                      - integer
+                      - 'null'
+                  doors:
+                    type:
+                      - integer
+                      - 'null'
+                  luggage:
+                    type:
+                      - integer
+                      - 'null'
+                  description:
+                    type:
+                      - string
+                      - 'null'
+                  dailyRate:
+                    type: object
+                    properties:
+                      amountMinor:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 100000000
+                      currency:
+                        type: string
+                        enum:
+                          - SGD
+                    required:
+                      - amountMinor
+                      - currency
+                  status:
+                    type: string
+                    enum:
+                      - ACTIVE
+                      - IN_MAINTENANCE
+                      - RETIRED
+                  listed:
+                    type: boolean
+                  retiredAt:
+                    type:
+                      - string
+                      - 'null'
+                  version:
+                    type: integer
+                  createdAt:
+                    type: string
+                  photos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        key:
+                          type: string
+                        position:
+                          type: integer
+                        isCover:
+                          type: boolean
+                        url:
+                          type: string
+                        thumbnailUrl:
+                          type: string
+                      required:
+                        - id
+                        - key
+                        - position
+                        - isCover
+                        - url
+                        - thumbnailUrl
+                required:
+                  - id
+                  - operatorId
+                  - locationId
+                  - categoryId
+                  - registrationNumber
+                  - make
+                  - model
+                  - year
+                  - transmission
+                  - fuelType
+                  - seats
+                  - doors
+                  - luggage
+                  - description
+                  - dailyRate
+                  - status
+                  - listed
+                  - retiredAt
+                  - version
+                  - createdAt
+                  - photos
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/fleet/vehicles/{id}/status:
+    put:
+      summary: Set ACTIVE, IN_MAINTENANCE or RETIRED (final, unlists, RULE-32)
+        (fleet:manage)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - ACTIVE
+                    - IN_MAINTENANCE
+                    - RETIRED
+              required:
+                - status
+      responses:
+        '200':
+          description: Updated
+          headers: *a2
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  operatorId:
+                    type: string
+                    format: uuid
+                  locationId:
+                    type: string
+                    format: uuid
+                  categoryId:
+                    type: string
+                    format: uuid
+                  registrationNumber:
+                    type: string
+                  make:
+                    type: string
+                  model:
+                    type: string
+                  year:
+                    type: integer
+                  transmission:
+                    type:
+                      - string
+                      - 'null'
+                    enum:
+                      - AUTOMATIC
+                      - MANUAL
+                      - null
+                  fuelType:
+                    type:
+                      - string
+                      - 'null'
+                    enum:
+                      - PETROL
+                      - DIESEL
+                      - HYBRID
+                      - ELECTRIC
+                      - null
+                  seats:
+                    type:
+                      - integer
+                      - 'null'
+                  doors:
+                    type:
+                      - integer
+                      - 'null'
+                  luggage:
+                    type:
+                      - integer
+                      - 'null'
+                  description:
+                    type:
+                      - string
+                      - 'null'
+                  dailyRate:
+                    type: object
+                    properties:
+                      amountMinor:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 100000000
+                      currency:
+                        type: string
+                        enum:
+                          - SGD
+                    required:
+                      - amountMinor
+                      - currency
+                  status:
+                    type: string
+                    enum:
+                      - ACTIVE
+                      - IN_MAINTENANCE
+                      - RETIRED
+                  listed:
+                    type: boolean
+                  retiredAt:
+                    type:
+                      - string
+                      - 'null'
+                  version:
+                    type: integer
+                  createdAt:
+                    type: string
+                  photos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        key:
+                          type: string
+                        position:
+                          type: integer
+                        isCover:
+                          type: boolean
+                        url:
+                          type: string
+                        thumbnailUrl:
+                          type: string
+                      required:
+                        - id
+                        - key
+                        - position
+                        - isCover
+                        - url
+                        - thumbnailUrl
+                required:
+                  - id
+                  - operatorId
+                  - locationId
+                  - categoryId
+                  - registrationNumber
+                  - make
+                  - model
+                  - year
+                  - transmission
+                  - fuelType
+                  - seats
+                  - doors
+                  - luggage
+                  - description
+                  - dailyRate
+                  - status
+                  - listed
+                  - retiredAt
+                  - version
+                  - createdAt
+                  - photos
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: VEHICLE_RETIRED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/fleet/vehicles/{id}/photos:
+    post:
+      summary:
+        Upload a photo (multipart field `file`; at most 5 MB, 10 per vehicle)
+        (fleet:manage)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: JPEG, PNG or WebP, at most 5 MB
+              required:
+                - file
+      responses:
+        '201':
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  key:
+                    type: string
+                  position:
+                    type: integer
+                  isCover:
+                    type: boolean
+                  url:
+                    type: string
+                  thumbnailUrl:
+                    type: string
+                required:
+                  - id
+                  - key
+                  - position
+                  - isCover
+                  - url
+                  - thumbnailUrl
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: PHOTO_LIMIT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: PAYLOAD_TOO_LARGE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: INVALID_IMAGE or VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/fleet/vehicles/{id}/photos/{photoId}:
+    patch:
+      summary: Make the cover or move to a position (others shift) (fleet:manage)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: photoId
+          in: path
+        - schema:
+            type: string
+            description: 'Optional: `"v<version>"`; 412 when the record changed'
+          required: false
+          description: 'Optional: `"v<version>"`; 412 when the record changed'
+          name: If-Match
+          in: header
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                position:
+                  type: integer
+                  minimum: 0
+                  maximum: 9
+                isCover:
+                  type: boolean
+                  enum:
+                    - true
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  key:
+                    type: string
+                  position:
+                    type: integer
+                  isCover:
+                    type: boolean
+                  url:
+                    type: string
+                  thumbnailUrl:
+                    type: string
+                required:
+                  - id
+                  - key
+                  - position
+                  - isCover
+                  - url
+                  - thumbnailUrl
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '412':
+          description: PRECONDITION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      summary: Delete a photo (deleting the cover unlists the vehicle) (fleet:manage)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: photoId
+          in: path
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/fleet/vehicles/{id}/maintenance:
+    get:
+      summary: Maintenance history (fleet:read)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+            maxLength: 100
+          required: false
+          name: cursor
+          in: query
+      responses:
+        '200':
+          description: Windows, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        vehicleId:
+                          type: string
+                          format: uuid
+                        startsAt:
+                          type: string
+                        endsAt:
+                          type: string
+                        type:
+                          type: string
+                          enum:
+                            - SERVICE
+                            - REPAIR
+                            - INSPECTION
+                            - OTHER
+                        note:
+                          type:
+                            - string
+                            - 'null'
+                        status:
+                          type: string
+                          enum:
+                            - SCHEDULED
+                            - COMPLETED
+                            - CANCELLED
+                        createdAt:
+                          type: string
+                      required:
+                        - id
+                        - vehicleId
+                        - startsAt
+                        - endsAt
+                        - type
+                        - note
+                        - status
+                        - createdAt
+                  nextCursor:
+                    type:
+                      - string
+                      - 'null'
+                required:
+                  - items
+                  - nextCursor
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      summary: Schedule a window (fleet:manage)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                startsAt:
+                  type: string
+                  format: date-time
+                endsAt:
+                  type: string
+                  format: date-time
+                type:
+                  type: string
+                  enum:
+                    - SERVICE
+                    - REPAIR
+                    - INSPECTION
+                    - OTHER
+                note:
+                  type: string
+                  maxLength: 500
+              required:
+                - startsAt
+                - endsAt
+                - type
+      responses:
+        '201':
+          description: Scheduled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  vehicleId:
+                    type: string
+                    format: uuid
+                  startsAt:
+                    type: string
+                  endsAt:
+                    type: string
+                  type:
+                    type: string
+                    enum:
+                      - SERVICE
+                      - REPAIR
+                      - INSPECTION
+                      - OTHER
+                  note:
+                    type:
+                      - string
+                      - 'null'
+                  status:
+                    type: string
+                    enum:
+                      - SCHEDULED
+                      - COMPLETED
+                      - CANCELLED
+                  createdAt:
+                    type: string
+                required:
+                  - id
+                  - vehicleId
+                  - startsAt
+                  - endsAt
+                  - type
+                  - note
+                  - status
+                  - createdAt
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: MAINTENANCE_OVERLAP or INVALID_STATE (retired)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/fleet/vehicles/{id}/maintenance/{mid}/complete:
+    post:
+      summary: Complete a window that has started (fleet:manage)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: mid
+          in: path
+      responses:
+        '200':
+          description: Completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  vehicleId:
+                    type: string
+                    format: uuid
+                  startsAt:
+                    type: string
+                  endsAt:
+                    type: string
+                  type:
+                    type: string
+                    enum:
+                      - SERVICE
+                      - REPAIR
+                      - INSPECTION
+                      - OTHER
+                  note:
+                    type:
+                      - string
+                      - 'null'
+                  status:
+                    type: string
+                    enum:
+                      - SCHEDULED
+                      - COMPLETED
+                      - CANCELLED
+                  createdAt:
+                    type: string
+                required:
+                  - id
+                  - vehicleId
+                  - startsAt
+                  - endsAt
+                  - type
+                  - note
+                  - status
+                  - createdAt
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: INVALID_STATE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/fleet/vehicles/{id}/maintenance/{mid}/cancel:
+    post:
+      summary: Cancel a scheduled window (fleet:manage)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: mid
+          in: path
+      responses:
+        '200':
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  vehicleId:
+                    type: string
+                    format: uuid
+                  startsAt:
+                    type: string
+                  endsAt:
+                    type: string
+                  type:
+                    type: string
+                    enum:
+                      - SERVICE
+                      - REPAIR
+                      - INSPECTION
+                      - OTHER
+                  note:
+                    type:
+                      - string
+                      - 'null'
+                  status:
+                    type: string
+                    enum:
+                      - SCHEDULED
+                      - COMPLETED
+                      - CANCELLED
+                  createdAt:
+                    type: string
+                required:
+                  - id
+                  - vehicleId
+                  - startsAt
+                  - endsAt
+                  - type
+                  - note
+                  - status
+                  - createdAt
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND (also another operator’s resource)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: INVALID_STATE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/admin/categories:
+    get:
+      summary: All categories (categories:manage)
+      security: *a1
+      responses:
+        '200':
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        displayOrder:
+                          type: integer
+                      required:
+                        - id
+                        - name
+                        - description
+                        - displayOrder
+                  nextCursor:
+                    type:
+                      - string
+                      - 'null'
+                required:
+                  - items
+                  - nextCursor
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      summary: Create a category (categories:manage)
+      security: *a1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 40
+                description:
+                  type: string
+                  maxLength: 200
+                  default: ''
+                displayOrder:
+                  type: integer
+                  minimum: 0
+                  maximum: 1000
+                  default: 0
+              required:
+                - name
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  description:
+                    type: string
+                  displayOrder:
+                    type: integer
+                required:
+                  - id
+                  - name
+                  - description
+                  - displayOrder
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: CATEGORY_NAME_TAKEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/admin/categories/{id}:
+    patch:
+      summary: Edit a category (categories:manage)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+        - schema:
+            type: string
+            description: 'Optional: `"v<version>"`; 412 when the record changed'
+          required: false
+          description: 'Optional: `"v<version>"`; 412 when the record changed'
+          name: If-Match
+          in: header
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 40
+                description:
+                  type: string
+                  maxLength: 200
+                  default: ''
+                displayOrder:
+                  type: integer
+                  minimum: 0
+                  maximum: 1000
+                  default: 0
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  description:
+                    type: string
+                  displayOrder:
+                    type: integer
+                required:
+                  - id
+                  - name
+                  - description
+                  - displayOrder
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: CATEGORY_NAME_TAKEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '412':
+          description: PRECONDITION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      summary: Delete an unused category (categories:manage)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: CATEGORY_IN_USE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/admin/operators:
+    get:
+      summary: List operators (operators:read)
+      security: *a1
+      parameters:
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+            maxLength: 100
+          required: false
+          name: cursor
+          in: query
+      responses:
+        '200':
+          description: Operators, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        status:
+                          type: string
+                          enum:
+                            - INVITED
+                            - ACTIVE
+                            - SUSPENDED
+                        contactEmail:
+                          type: string
+                        contactPhone:
+                          type:
+                            - string
+                            - 'null'
+                        turnaroundBufferMinutes:
+                          type: integer
+                        version:
+                          type: integer
+                        createdAt:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - status
+                        - contactEmail
+                        - contactPhone
+                        - turnaroundBufferMinutes
+                        - version
+                        - createdAt
+                  nextCursor:
+                    type:
+                      - string
+                      - 'null'
+                required:
+                  - items
+                  - nextCursor
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      summary:
+        Create an operator (status INVITED until its first admin uses the fleet
+        API) (operators:manage)
+      security: *a1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                contactEmail:
+                  type: string
+                  maxLength: 254
+                  format: email
+                contactPhone:
+                  type: string
+                  minLength: 5
+                  maxLength: 30
+              required:
+                - name
+                - contactEmail
+      responses:
+        '201':
+          description: Created
+          headers: *a2
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                      - INVITED
+                      - ACTIVE
+                      - SUSPENDED
+                  contactEmail:
+                    type: string
+                  contactPhone:
+                    type:
+                      - string
+                      - 'null'
+                  turnaroundBufferMinutes:
+                    type: integer
+                  version:
+                    type: integer
+                  createdAt:
+                    type: string
+                required:
+                  - id
+                  - name
+                  - status
+                  - contactEmail
+                  - contactPhone
+                  - turnaroundBufferMinutes
+                  - version
+                  - createdAt
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/admin/operators/{id}:
+    get:
+      summary: One operator (operators:read)
+      security: *a1
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        '200':
+          description: Operator
+          headers: *a2
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                      - INVITED
+                      - ACTIVE
+                      - SUSPENDED
+                  contactEmail:
+                    type: string
+                  contactPhone:
+                    type:
+                      - string
+                      - 'null'
+                  turnaroundBufferMinutes:
+                    type: integer
+                  version:
+                    type: integer
+                  createdAt:
+                    type: string
+                required:
+                  - id
+                  - name
+                  - status
+                  - contactEmail
+                  - contactPhone
+                  - turnaroundBufferMinutes
+                  - version
+                  - createdAt
+        '401':
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+webhooks: {}
