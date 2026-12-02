@@ -8,6 +8,9 @@ RUN pnpm install --frozen-lockfile \
  && pnpm --filter @fleetos/gateway --prod deploy /out
 
 FROM node:24-alpine
+ARG VERSION=dev
+ARG GIT_SHA=unknown
+ENV APP_VERSION=$VERSION GIT_SHA=$GIT_SHA
 ENV NODE_ENV=production PORT=4000
 WORKDIR /app
 COPY --from=build --chown=node:node /out/node_modules ./node_modules

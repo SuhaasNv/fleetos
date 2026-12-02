@@ -12,6 +12,9 @@ FROM node:24-alpine AS prisma-cli
 RUN npm install --prefix /opt/prisma --no-audit --no-fund prisma@6.19.3
 
 FROM node:24-alpine
+ARG VERSION=dev
+ARG GIT_SHA=unknown
+ENV APP_VERSION=$VERSION GIT_SHA=$GIT_SHA
 ENV NODE_ENV=production PORT=4002
 WORKDIR /app
 COPY --from=build --chown=node:node /out/node_modules ./node_modules

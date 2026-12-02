@@ -70,7 +70,9 @@ describe('access control', () => {
     });
 
     it('reports health and readiness', async () => {
-      await h.http.get('/health').expect(200, { status: 'ok' });
+      await h.http
+        .get('/health')
+        .expect(200, { status: 'ok', version: 'dev', commit: 'unknown' });
       await h.http.get('/health/ready').expect(200, { status: 'ok' });
     });
   });

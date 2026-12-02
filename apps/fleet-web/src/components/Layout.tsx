@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Navigate, Outlet } from 'react-router';
-import { useAuth } from '@fleetos/web-kit';
+import { VersionFooter, useAuth } from '@fleetos/web-kit';
 import { setExpiredHandler } from '../api/http';
 import { useOperator } from '../api/queries';
 
@@ -70,6 +70,7 @@ export function Layout() {
           </p>
         )}
       </main>
+      <VersionFooter />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, Outlet } from 'react-router';
 import { SignInIcon } from './icons';
 import { ResultBadge } from './ResultBadge';
+import { VersionFooter } from './VersionFooter';
 
 /** Sky background with decorative arcs, the logo top-left and the page in the middle. */
 export function AuthLayout() {
@@ -26,6 +27,7 @@ export function AuthLayout() {
       <main className="auth-main">
         <Outlet />
       </main>
+      <VersionFooter />
     </div>
   );
 }

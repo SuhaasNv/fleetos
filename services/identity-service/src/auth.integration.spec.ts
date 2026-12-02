@@ -41,7 +41,9 @@ describe('identity: register, verify email, sign in, throttle (integration)', ()
 
   describe('health', () => {
     it('is live and ready (database and Redis)', async () => {
-      await h.http.get('/health').expect(200, { status: 'ok' });
+      await h.http
+        .get('/health')
+        .expect(200, { status: 'ok', version: 'dev', commit: 'unknown' });
       await h.http.get('/health/ready').expect(200, { status: 'ok' });
     });
   });

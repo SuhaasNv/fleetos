@@ -174,7 +174,7 @@ describe('nest-kit', () => {
       await request(app.getHttpServer())
         .get('/health')
         .expect(200)
-        .expect({ status: 'ok' });
+        .expect({ status: 'ok', version: 'dev', commit: 'unknown' });
       await request(app.getHttpServer()).get('/health/ready').expect(200);
     });
 

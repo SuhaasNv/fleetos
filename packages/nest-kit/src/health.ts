@@ -37,13 +37,23 @@ export class HealthService {
   }
 }
 
+export interface LiveStatus {
+  status: 'ok';
+  version: string;
+  commit: string;
+}
+
 @Controller('health')
 export class HealthController {
   constructor(private readonly health: HealthService) {}
 
   @Get()
-  live(): { status: 'ok' } {
-    return { status: 'ok' };
+  live(): LiveStatus {
+    return {
+      status: 'ok',
+      version: process.env.APP_VERSION ?? 'dev',
+      commit: process.env.GIT_SHA ?? 'unknown',
+    };
   }
 
   @Get('ready')

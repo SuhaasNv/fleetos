@@ -243,7 +243,7 @@ describe('routing', () => {
   it('reports health and readiness (Redis up)', async () => {
     await request(app.getHttpServer())
       .get('/health')
-      .expect(200, { status: 'ok' });
+      .expect(200, { status: 'ok', version: 'dev', commit: 'unknown' });
     await request(app.getHttpServer())
       .get('/health/ready')
       .expect(200, { status: 'ok' });

@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
-import { useAuth } from '@fleetos/web-kit';
+import { VersionFooter, useAuth } from '@fleetos/web-kit';
 import { markSignOutByUser } from '../signedOut';
 
 /** Signed-in shell: top bar (logo, Admin, Sign out) and the two sections. */
@@ -42,6 +42,7 @@ export function Shell() {
       <main className="app-main">
         <Outlet />
       </main>
+      <VersionFooter />
     </div>
   );
 }

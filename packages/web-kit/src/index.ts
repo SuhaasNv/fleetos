@@ -13,3 +13,4 @@ export type { ClientName, FieldError, Problem, Session, User } from './client';
 export { Checkbox, Field, FormError, errorMessage, fieldError } from './form';
 export * from './icons';
 export { ResultBadge } from './ResultBadge';
+export { VersionFooter } from './VersionFooter';
