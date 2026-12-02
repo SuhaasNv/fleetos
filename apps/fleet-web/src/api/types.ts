@@ -82,8 +82,8 @@ export type MaintenanceType = 'SERVICE' | 'REPAIR' | 'INSPECTION' | 'OTHER';
 
 export interface Maintenance {
   id: string;
-  start: string;
-  end: string;
+  startsAt: string;
+  endsAt: string;
   type: MaintenanceType;
   note: string | null;
   status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
@@ -111,4 +111,4 @@ export const STATUS_LABELS: Record<VehicleStatus, string> = {
 };
 
 export const photoUrl = (key: string) =>
-  `/v1/catalog/photos/${encodeURIComponent(key)}`;
+  `/v1/catalog/photos/${key.split('/').map(encodeURIComponent).join('/')}`;

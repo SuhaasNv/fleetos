@@ -67,8 +67,8 @@ export function MaintenancePanel({ vehicle, location, canManage }: Props) {
     setFormError('');
     schedule.mutate(
       {
-        start: zonedToUtcIso(start, zone),
-        end: zonedToUtcIso(end, zone),
+        startsAt: zonedToUtcIso(start, zone),
+        endsAt: zonedToUtcIso(end, zone),
         type: String(data.get('type')),
         note: String(data.get('note') ?? '').trim() || null,
       },
@@ -99,8 +99,8 @@ export function MaintenancePanel({ vehicle, location, canManage }: Props) {
             <li key={w.id} className="row-card">
               <div className="row-main">
                 <p className="row-title">
-                  {TYPE_LABEL[w.type]}: {formatInZone(w.start, zone)} to{' '}
-                  {formatInZone(w.end, zone)}
+                  {TYPE_LABEL[w.type]}: {formatInZone(w.startsAt, zone)} to{' '}
+                  {formatInZone(w.endsAt, zone)}
                 </p>
                 {w.note && <p className="row-meta">{w.note}</p>}
               </div>

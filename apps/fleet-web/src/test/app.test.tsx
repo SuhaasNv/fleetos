@@ -277,7 +277,7 @@ describe('vehicles', () => {
   });
 
   it('shows a plain message when a maintenance window overlaps', async () => {
-    let body: { start?: string; end?: string } = {};
+    let body: { startsAt?: string; endsAt?: string } = {};
     server.use(
       http.post('/v1/fleet/vehicles/:id/maintenance', async ({ request }) => {
         body = (await request.json()) as typeof body;
@@ -300,8 +300,8 @@ describe('vehicles', () => {
     expect(
       await screen.findByText(/overlaps another maintenance window/),
     ).toBeInTheDocument();
-    expect(body.start).toBe('2026-12-10T01:00:00.000Z');
-    expect(body.end).toBe('2026-12-10T09:00:00.000Z');
+    expect(body.startsAt).toBe('2026-12-10T01:00:00.000Z');
+    expect(body.endsAt).toBe('2026-12-10T09:00:00.000Z');
   });
 });
 
