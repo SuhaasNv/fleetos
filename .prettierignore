@@ -9,3 +9,6 @@ deploy
 PROJECT_STATUS.md
 .claude
 generated
+tests/e2e/.run
+tests/e2e/test-results
+tests/e2e/playwright-report

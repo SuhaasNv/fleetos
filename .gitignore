@@ -40,3 +40,8 @@ docs/design/inspiration/*.png
 
 # Playwright MCP output
 .playwright-mcp/
+
+# End-to-end test output
+tests/e2e/.run/
+tests/e2e/test-results/
+tests/e2e/playwright-report/
