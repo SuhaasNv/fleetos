@@ -1,0 +1,129 @@
+name: release
+
+# ADR-0023: tag a commit on main as a release candidate or a final release.
+# Run it from the Actions tab, only with the owner's yes. Images are not rebuilt: the
+# sha-<12> images pushed by CI get the version name added to the same digest.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version without the v, e.g. 0.4.0'
+        required: true
+        type: string
+      kind:
+        description: 'candidate or final'
+        required: true
+        type: choice
+        options: [candidate, final]
+      rc:
+        description: 'Candidate number (candidate only), e.g. 1'
+        required: false
+        type: string
+      ref:
+        description: 'Commit SHA on main (empty = latest main)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  IMAGE_PREFIX: ghcr.io/suhaasnv/fleetos
+  SERVICES: gateway identity-service fleet-service notification-service
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Finals wait for the owner's approval on the `production` environment.
+    environment: ${{ inputs.kind == 'final' && 'production' || 'candidate' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Validate the inputs and the commit
+        env:
+          VERSION: ${{ inputs.version }}
+          KIND: ${{ inputs.kind }}
+          RC: ${{ inputs.rc }}
+          REF: ${{ inputs.ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version must look like 0.4.0"; exit 1; }
+          if [ "$KIND" = candidate ]; then
+            [[ "$RC" =~ ^[1-9][0-9]*$ ]] || { echo "a candidate needs rc, a number from 1"; exit 1; }
+            NAME="${VERSION}-rc.${RC}"
+          else
+            [ -z "$RC" ] || { echo "rc is only for candidates"; exit 1; }
+            NAME="$VERSION"
+          fi
+          SHA=$(git rev-parse "${REF:-origin/main}^{commit}")
+          git merge-base --is-ancestor "$SHA" origin/main || { echo "$SHA is not on main"; exit 1; }
+          SHORT=${SHA:0:12}
+
+          ok=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${SHA}&event=push&status=success" --jq '.total_count')
+          [ "$ok" -gt 0 ] || { echo "no successful CI run on main for $SHA"; exit 1; }
+
+          if git rev-parse -q --verify "refs/tags/v${NAME}" >/dev/null; then
+            echo "tag v${NAME} already exists; tags are never moved, use a new number"; exit 1
+          fi
+          if [ "$KIND" = final ]; then
+            found=
+            for t in $(git tag --list "v${VERSION}-rc.*"); do
+              [ "$(git rev-list -n1 "$t")" = "$SHA" ] && found=$t
+            done
+            [ -n "$found" ] || { echo "final needs a tag v${VERSION}-rc.N on $SHA"; exit 1; }
+          fi
+
+          {
+            echo "NAME=$NAME"
+            echo "SHA=$SHA"
+            echo "SHORT=$SHORT"
+          } >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # Images first: a failure here leaves no git tag behind, and re-running is harmless.
+      - name: Add the version name to the existing images (no rebuild)
+        run: |
+          set -euo pipefail
+          for svc in $SERVICES; do
+            docker buildx imagetools create \
+              --tag "${IMAGE_PREFIX}/${svc}:${NAME}" \
+              "${IMAGE_PREFIX}/${svc}:sha-${SHORT}"
+          done
+
+      - name: Create and push the annotated tag
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v${NAME}" "$SHA" -m "FleetOS ${NAME}"
+          git push origin "refs/tags/v${NAME}"
+
+      - name: Create the GitHub Release
+        env:
+          KIND: ${{ inputs.kind }}
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          prev=$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | grep -vx "v${VERSION}" | head -1 || true)
+          args=(--verify-tag --generate-notes --title "FleetOS ${NAME}")
+          [ -z "$prev" ] || args+=(--notes-start-tag "$prev")
+          [ "$KIND" = final ] || args+=(--prerelease)
+          gh release create "v${NAME}" "${args[@]}"
