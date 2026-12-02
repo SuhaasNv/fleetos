@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Proposed (owner request, 2026-12-02) |
+| Status | Accepted (owner, 2026-12-02) |
 | Date | 2026-12-02 |
 | Requirements | NFR-DEP-001 to 003, [Delivery strategy](../engineering/delivery-strategy.md) sections 3, 5 and 6, [Environments](../engineering/environments.md), roadmap ADJ-14 |
 

@@ -35,6 +35,7 @@
 | Minimal admin web app (`apps/admin-web`): sign in with TOTP, operators (create, invite), categories | 5 | Story 23 needs a screen; the full admin dashboard stays in Sprint 9 |
 | End-to-end smoke test in CI (Playwright, real services, Compose) | 3 | Sprint 3 retro |
 | Docker images for gateway and notification; migration step for identity | 2 | Sprint 3 review "not done" |
+| Release workflow per ADR-0023: images pushed to GitHub Container Registry as `sha-<12>`, `workflow_dispatch` that tags `vX.Y.Z-rc.N` / `vX.Y.Z` on a green commit, adds version tags to the same images and writes the GitHub Release; version and commit in `/health` and the app footers; `v*` tag ruleset | 3 | ADR-0023 accepted 2026-12-02 |
 
 Total about 50 points, within one sprint at full capacity (50 hours). If it runs long, the admin web app shrinks to the operators page and categories move to a seeded list only.
 

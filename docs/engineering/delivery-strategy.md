@@ -65,6 +65,8 @@ Because `main` is always releasable, a hotfix is a normal `fix/` branch with pri
 
 ## 3. Versioning
 
+> **Changed 2026-12-02 by [ADR-0023](../adr/0023-release-tags-and-environments.md):** until services deploy independently (revisit in Sprint 10), FleetOS uses **one platform version** with release candidates (`v0.4.0-rc.1`, then `v0.4.0` on the same commit), and a release workflow replaces release-please. The per-service scheme below is the later target.
+
 Different things change at different speeds and have different consumers, so each gets the versioning scheme that fits it.
 
 | What | Scheme | Source of truth | Who relies on it |
