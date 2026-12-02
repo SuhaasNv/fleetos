@@ -6,6 +6,7 @@ const positive = (fallback: number) =>
 export const configSchema = z.object({
   PORT: positive(4000),
   IDENTITY_URL: z.url().default('http://localhost:4001'),
+  FLEET_URL: z.url().default('http://localhost:4002'),
   REDIS_URL: z.string().min(1).default('redis://127.0.0.1:6379'),
   REDIS_KEY_PREFIX: z.string().default(''),
   UPSTREAM_TIMEOUT_MS: positive(5000),

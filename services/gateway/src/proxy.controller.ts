@@ -4,9 +4,12 @@ import type { NextFunction, Request, Response } from 'express';
 import { AuthService, type Identity } from './auth';
 import { CONFIG, type Config } from './config';
 import { RateLimiter } from './rate-limit';
-import { audienceFor, matchRoute, type Route } from './routes';
-
-const MAX_BODY_BYTES = 1024 * 1024;
+import {
+  audienceFor,
+  DEFAULT_MAX_BODY_BYTES,
+  matchRoute,
+  type Route,
+} from './routes';
 
 // Only these client headers go upstream. Everything else, including any client-sent
 // X-User-Id / X-Session-Id / X-Roles, is dropped.
@@ -18,6 +21,7 @@ const FORWARDED_REQUEST_HEADERS = [
   'accept-language',
   'user-agent',
   'idempotency-key',
+  'if-match',
 ];
 
 // Hop-by-hop headers (RFC 9110) plus the ones we recompute.
@@ -44,14 +48,14 @@ export function setSecurityHeaders(req: Request, res: Response): void {
   }
 }
 
-async function readBody(req: Request): Promise<Buffer> {
+async function readBody(req: Request, limit: number): Promise<Buffer> {
   const declared = Number(req.header('content-length') ?? 0);
-  if (declared > MAX_BODY_BYTES) throw tooLarge();
+  if (declared > limit) throw tooLarge(limit);
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req as AsyncIterable<Buffer>) {
     size += chunk.length;
-    if (size > MAX_BODY_BYTES) throw tooLarge();
+    if (size > limit) throw tooLarge(limit);
     chunks.push(chunk);
   }
   return Buffer.concat(chunks);
@@ -64,8 +68,13 @@ const isTimeout = (error: unknown): boolean =>
   'name' in error &&
   error.name === 'TimeoutError';
 
-const tooLarge = () =>
-  problem('PAYLOAD_TOO_LARGE', 413, 'Payload too large', 'Limit is 1 MB');
+const tooLarge = (limit: number) =>
+  problem(
+    'PAYLOAD_TOO_LARGE',
+    413,
+    'Payload too large',
+    `Limit is ${limit / 1024 / 1024} MB`,
+  );
 
 @Controller()
 export class ProxyController {
@@ -106,7 +115,10 @@ export class ProxyController {
         )
       : undefined;
 
-    const body = await readBody(req);
+    const body = await readBody(
+      req,
+      route.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES,
+    );
     const upstream = await this.send(route, req, ip, body, identity);
 
     for (const [name, value] of upstream.headers) {
@@ -139,7 +151,10 @@ export class ProxyController {
       headers.set('x-roles', identity.roles.join(','));
     }
 
-    const base = { identity: this.cfg.IDENTITY_URL }[route.upstream];
+    const base = {
+      identity: this.cfg.IDENTITY_URL,
+      fleet: this.cfg.FLEET_URL,
+    }[route.upstream];
     const url = base.replace(/\/$/, '') + req.originalUrl;
     const hasBody = body.length > 0 && !['GET', 'HEAD'].includes(req.method);
     try {
