@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Dates | Planned 2026-12-01 to 2026-12-12 (ahead of the roadmap's 2027-01-11, full capacity) |
-| Status | In progress (started 2026-11-30 with the owner's go) |
+| Status | Review held 2026-12-03; waiting for the owner's acceptance |
 | Notion | [Sprint 4](https://app.notion.com/p/426339c78c3381f1bbccd296ae3643ee): backlog, status and acceptance criteria live there |
 | Related | [Fleet ERD](../architecture/04-data-model.md#2-fleet-fleet_db) · [API catalogue](../api/README.md) · [Business rules](../requirements/business-rules.md) · [ADR-0022 photos](../adr/0022-vehicle-photo-storage.md) · [Sprint 3](sprint-03.md) |
 
@@ -114,3 +114,22 @@ The [Definition of Done in Notion](https://app.notion.com/p/426339c78c33816eaaa6
 - Scope is about 50 points: the fallbacks are listed under Scope.
 - `sharp` native binaries on CI and in containers: pin the version and build images on the same base as CI.
 - Three web apps now: the shared package must stay small (sign-in card, API client, tokens), not a design-system project.
+
+## Sprint review (2026-12-03)
+
+| Item | Result |
+|---|---|
+| Sprint goal met | Yes. A platform admin onboards a rental company and invites its first admin; the operator admin sets up locations, vehicles with photos and a daily rate, lists them, schedules maintenance and invites location-limited staff, all on Docker Compose |
+| Demo | Run end to end against the real services from `main` at c5966d5: admin TOTP sign-in, operator created and invited, invitation accepted (and refused on reuse), two locations (bad time zone refused), vehicle (duplicate plate refused), three photos served as WebP with no EXIF or GPS left, listing refused without a cover and accepted with one, maintenance window (overlap refused, vehicle shows In maintenance), staff limited to Orchard sees only that vehicle and cannot create, another operator gets `404` on Demo Rentals' vehicle, a customer token gets `403` on the fleet API. 14 of 14 steps passed. The admin and fleet web apps were then used in the browser against the same backend at 375 and 1280 px, with no horizontal scroll |
+| Delivered | Stories 19 to 23; the shared `@fleetos/auth` and `@fleetos/web-kit` packages; the Fleet service (operators, locations, categories, vehicles, photos per ADR-0022, listing, status, maintenance, audit); identity invitations and staff locations in tokens; the fleet and admin web apps; the Playwright smoke test in CI (8 tests); Docker images for all four services, built per architecture on native runners and published as `sha-<12>`; the release workflow, version in `/health` and the footers (ADR-0023); the Sprint 4 gates of ADR-0024 (PR-only `main`, dependency review, actionlint and zizmor, immutable releases, `v*` tags cannot move); platform admins kept out of the customer app and promoted admins losing the customer role (owner decisions). Tests: 385 backend (identity 169, gateway 76, fleet 76, notification 32, auth 19, kit 13) and 67 web |
+| Changes requested by the owner | Release tags and environments plan (ADR-0023); trunk with environment folders rather than environment branches; a strict DevOps pipeline (ADR-0024); the two admin-role decisions |
+| Not done | The operator's name is not shown in the fleet app's top bar; the release workflow has not run yet (first run is `v0.4.0-rc.1`); a stale fleet refresh cookie from an earlier user shows one `403` in the console before sign-in (harmless, the app falls back to the sign-in screen) |
+
+## Retrospective
+
+| Went well | Did not go well | One change for Sprint 5 |
+|---|---|---|
+| Contracts written into this document first let four builders work in parallel; the real-service demo caught three contract mismatches (photo key encoding, maintenance field names, pending invitations) before the review | Builders were cut off twice by usage limits and once by the Mac sleeping, which cost most of a day | Keep builders' work in small commits and ask for keep-awake before a long wave |
+| The smoke test now runs on every pull request, and the first PR under the new rules went through all six checks | The first image publish failed: the ARM build crashed under emulation, and I had only built Intel images locally | Build every architecture the pipeline publishes before saying an image task is done |
+| Owner decisions came fast and were built the same day | Two settings needed outside steps nobody had planned (the dependency graph was off; GitHub will not let Actions skip a tag rule on a personal repository) | Check each GitHub setting a gate depends on before writing the gate into an ADR |
+
