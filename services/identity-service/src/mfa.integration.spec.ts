@@ -541,5 +541,20 @@ describe('identity: admin MFA and admin sessions (integration)', () => {
         'MFA_SETUP_REQUIRED',
       );
     });
+
+    it('a re-run drops a customer role left on an admin promoted before the rule', async () => {
+      const id = await createAdmin(h.prisma, {
+        email: 'old@example.com',
+        name: 'Old',
+      });
+      await h.prisma.roleAssignment.create({
+        data: { userId: id, role: 'CUSTOMER' },
+      });
+      await createAdmin(h.prisma, { email: 'old@example.com', name: 'Old' });
+      const roles = await h.prisma.roleAssignment.findMany({
+        where: { userId: id },
+      });
+      expect(roles.map((r) => r.role)).toEqual(['PLATFORM_ADMIN']);
+    });
   });
 });

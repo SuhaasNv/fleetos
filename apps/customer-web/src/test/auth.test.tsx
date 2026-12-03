@@ -318,6 +318,7 @@ describe('google sign-in', () => {
     ['GOOGLE_FAILED', /Google sign-in did not work/],
     ['GOOGLE_EMAIL_UNVERIFIED', /has not verified that email/],
     ['ACCOUNT_SUSPENDED', /account is suspended/],
+    ['FORBIDDEN', /cannot use the customer app/],
   ])('shows a message for ?error=%s', async (code, text) => {
     renderApp(`/sign-in?error=${code}`);
     expect(await screen.findByRole('alert')).toHaveTextContent(text);
