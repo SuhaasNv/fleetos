@@ -33,6 +33,16 @@ describe('identity: refresh, logout, reset, profile (integration)', () => {
   };
 
   describe('POST /v1/auth/refresh', () => {
+    it('403 FORBIDDEN when the web user has since become a platform admin', async () => {
+      const user = await signedInUser(h);
+      await h.prisma.roleAssignment.create({
+        data: { userId: user.userId, role: 'PLATFORM_ADMIN' },
+      });
+      const res = await refresh(user.cookie).expect(403);
+      expect(res.body.code).toBe('FORBIDDEN');
+      expect(res.headers['set-cookie']).toBeUndefined();
+    });
+
     it('rotates the token and issues a new access token for the same session', async () => {
       const user = await signedInUser(h);
       const res = await refresh(user.cookie).expect(200);

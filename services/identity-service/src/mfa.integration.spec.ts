@@ -204,7 +204,7 @@ describe('identity: admin MFA and admin sessions (integration)', () => {
       expect(res.body).toMatchObject({
         tokenType: 'Bearer',
         expiresIn: 900,
-        user: { id: userId, roles: ['CUSTOMER', 'PLATFORM_ADMIN'] }, // promoted from a registered customer
+        user: { id: userId, roles: ['PLATFORM_ADMIN'] }, // promoted from a registered customer
       });
       const cookie = setCookies(res)[0] ?? '';
       expect(cookie).toMatch(/^fos_rt_admin=/);
@@ -216,7 +216,7 @@ describe('identity: admin MFA and admin sessions (integration)', () => {
       expect(claimsOf(res.body.accessToken)).toMatchObject({
         aud: 'fleetos-admin',
         sub: userId,
-        roles: ['CUSTOMER', 'PLATFORM_ADMIN'],
+        roles: ['PLATFORM_ADMIN'],
         groups: ['SUPER_ADMIN'],
       });
       const session = await h.prisma.session.findFirstOrThrow();
@@ -532,6 +532,11 @@ describe('identity: admin MFA and admin sessions (integration)', () => {
       });
       expect(id).toBe(before.id);
       expect(await h.prisma.user.count()).toBe(1);
+      // Promotion drops the customer role in the same step.
+      const roles = await h.prisma.roleAssignment.findMany({
+        where: { userId: id },
+      });
+      expect(roles.map((r) => r.role)).toEqual(['PLATFORM_ADMIN']);
       expect((await adminLogin('ada@example.com').expect(401)).body.code).toBe(
         'MFA_SETUP_REQUIRED',
       );

@@ -37,6 +37,10 @@ export async function createAdmin(
       create: { userId: id, role: 'PLATFORM_ADMIN' },
       update: {},
     });
+    // An admin is not also a customer.
+    await tx.roleAssignment.deleteMany({
+      where: { userId: id, role: 'CUSTOMER' },
+    });
     await tx.adminGroupMember.upsert({
       where: { userId_adminGroup: { userId: id, adminGroup: 'SUPER_ADMIN' } },
       create: { userId: id, adminGroup: 'SUPER_ADMIN' },

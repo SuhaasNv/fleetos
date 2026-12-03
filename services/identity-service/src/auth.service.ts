@@ -34,12 +34,24 @@ const REFRESH_GRACE_MS = 10_000;
 const RESEND_LIMIT = 3;
 const RESEND_WINDOW_SECONDS = 3600;
 
-/** Which roles may open which client (a customer only gets `web`). */
+/** Which roles may open which client. `null` means any role except PLATFORM_ADMIN (admins stay out of the customer app). */
 const CLIENT_ROLES: Record<Client, string[] | null> = {
   web: null,
   fleet: ['OPERATOR_ADMIN', 'OPERATOR_STAFF'],
   admin: ['PLATFORM_ADMIN'],
 };
+
+/** The 403 for a user whose roles do not fit the client; used by sign-in, Google sign-in and refresh. */
+export function assertClientAllowed(user: UserWithRoles, client: Client): void {
+  const allowed = CLIENT_ROLES[client];
+  const roles = user.roles.map((r) => r.role);
+  const refused = allowed
+    ? !roles.some((r) => allowed.includes(r))
+    : roles.includes('PLATFORM_ADMIN');
+  if (refused) {
+    throw problem('FORBIDDEN', 403, 'This account cannot use this app');
+  }
+}
 
 export interface Authenticated {
   body: LoginResponse;
@@ -229,10 +241,7 @@ export class AuthService {
     if (user.status !== 'ACTIVE') {
       throw problem('FORBIDDEN', 403, 'This account is not active');
     }
-    const allowed = CLIENT_ROLES[input.client];
-    if (allowed && !user.roles.some((r) => allowed.includes(r.role))) {
-      throw problem('FORBIDDEN', 403, 'This account cannot use this app');
-    }
+    assertClientAllowed(user, input.client);
     if (user.passwordHash && this.passwords.needsRehash(user.passwordHash)) {
       await this.upgradeHash(user.id, input.password);
     }
@@ -313,6 +322,7 @@ export class AuthService {
       }
       throw unauthenticated();
     }
+    assertClientAllowed(user, client);
 
     if (row.rotatedAt) {
       // Already rotated. Inside the grace window (parallel tabs) hand back the same new token.
