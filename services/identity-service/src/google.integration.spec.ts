@@ -434,6 +434,21 @@ describe('identity: Google sign-in (integration)', () => {
       expect(await h.prisma.session.count()).toBe(1);
     });
 
+    it('redirects with FORBIDDEN for a platform admin, without linking or a session', async () => {
+      const existing = await registeredUser();
+      await h.prisma.user.update({
+        where: { id: existing.id },
+        data: { emailVerifiedAt: new Date() },
+      });
+      await h.prisma.roleAssignment.create({
+        data: { userId: existing.id, role: 'PLATFORM_ADMIN' },
+      });
+      const { res } = await signInWith();
+      failedWith(res, 'FORBIDDEN');
+      expect(await h.prisma.userIdentity.count()).toBe(0);
+      expect(await h.prisma.session.count()).toBe(0);
+    });
+
     it('does not link into a suspended account', async () => {
       const existing = await registeredUser();
       await h.prisma.user.update({

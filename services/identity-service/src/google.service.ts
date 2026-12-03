@@ -7,6 +7,7 @@ import { AuditService } from './audit.service';
 import {
   type Authenticated,
   AuthService,
+  assertClientAllowed,
   USER_INCLUDE,
   type UserWithRoles,
 } from './auth.service';
@@ -34,7 +35,11 @@ interface GoogleClaims {
 }
 
 /** Error codes the web app shows as they are; anything else becomes GOOGLE_FAILED. */
-const SHOWN_ERRORS = new Set(['GOOGLE_EMAIL_UNVERIFIED', 'ACCOUNT_SUSPENDED']);
+const SHOWN_ERRORS = new Set([
+  'GOOGLE_EMAIL_UNVERIFIED',
+  'ACCOUNT_SUSPENDED',
+  'FORBIDDEN',
+]);
 
 /** OpenID Connect sign-in with Google (ADR-0021). Google only proves who the person is. */
 @Injectable()
@@ -199,6 +204,7 @@ export class GoogleService {
     if (existing && existing.status !== 'ACTIVE') {
       throw problem('ACCOUNT_SUSPENDED', 403, 'This account is not active');
     }
+    if (existing) assertClientAllowed(existing, 'web');
 
     if (linked && existing) {
       await this.audit.record({

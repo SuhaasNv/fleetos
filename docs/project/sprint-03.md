@@ -148,7 +148,7 @@ The [Definition of Done in Notion](https://app.notion.com/p/426339c78c33816eaaa6
 | Demo | Run end to end against the real services (not mocks): register, verification email in Mailpit, verify, sign in, refresh survives a reload, sign out, forgot and reset, old password refused; ten wrong passwords block the account from that IP for 15 minutes with an email; Google sign-in in the owner's Chrome; admin TOTP enrolment and sign-in with one-time recovery codes; "sign out of all other devices" ends the other sessions |
 | Delivered | Stories 11 to 18, 38 and 50, plus the service kit, the minimal notification service, Google sign-in (ADR-0021), Argon2id parameters from a benchmark (ADR-0020: 192 MiB, 2 iterations, about 164 ms), roles and permissions, and the account page. Tests: 263 backend (identity 157, gateway 39, notification 21, kit 13) and 33 web |
 | Changes requested by the owner | Sign-in page in the Ebolt sky-card style; "Continue with Google"; verified screen centred, then an animated seal badge (dot grows into the badge, check draws, ring pulses); background rings that radiate slowly; every document and story kept in Notion |
-| Open decisions | A platform admin can sign in to the customer app without TOTP (that token has no admin permissions); a customer promoted to admin keeps both roles in the admin token. Both left as built until the owner decides |
+| Decisions (owner, 2026-12-03) | Platform admins are refused by the customer app (`403 FORBIDDEN` on sign-in, Google sign-in and refresh). A customer promoted to platform admin loses the `CUSTOMER` role. Both built in Sprint 4 |
 | Not done | No Docker images for gateway and notification yet; the identity image needs a migration step; no automated end-to-end test in CI |
 
 ## Retrospective

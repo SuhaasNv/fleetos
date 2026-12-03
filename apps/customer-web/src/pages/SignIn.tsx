@@ -27,6 +27,8 @@ const QUERY_ERRORS: Record<string, string> = {
   GOOGLE_EMAIL_UNVERIFIED:
     'Google has not verified that email address, so we could not sign you in with it.',
   ACCOUNT_SUSPENDED: 'This account is suspended.',
+  FORBIDDEN:
+    'This account cannot use the customer app. Admins sign in to the admin app.',
 };
 
 export function SignIn() {

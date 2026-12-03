@@ -21,6 +21,10 @@ export async function createAdmin(
     const alreadyAdmin =
       existing?.roles.some((r) => r.role === 'PLATFORM_ADMIN') &&
       existing.adminGroups.some((g) => g.adminGroup === 'SUPER_ADMIN');
+    // An admin is not also a customer (owner decision 2026-12-03); also cleans up admins promoted earlier.
+    await tx.roleAssignment.deleteMany({
+      where: { userId: id, role: 'CUSTOMER' },
+    });
     if (alreadyAdmin) return id;
     if (!existing) {
       await tx.user.create({

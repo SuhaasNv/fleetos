@@ -328,6 +328,26 @@ describe('identity: register, verify email, sign in, throttle (integration)', ()
       expect(await h.prisma.session.count()).toBe(0);
     });
 
+    it('403 FORBIDDEN for a platform admin asking for web, while a customer and an operator admin get in', async () => {
+      const user = await h.prisma.user.findFirstOrThrow();
+      await login().expect(200);
+      await h.prisma.roleAssignment.create({
+        data: {
+          userId: user.id,
+          role: 'OPERATOR_ADMIN',
+          operatorId: '0190f3e0-0000-7000-8000-000000000001',
+        },
+      });
+      await login().expect(200);
+      await h.prisma.roleAssignment.create({
+        data: { userId: user.id, role: 'PLATFORM_ADMIN' },
+      });
+      const res = await login().expect(403);
+      expect(res.body.code).toBe('FORBIDDEN');
+      expect(res.body.title).toBe('This account cannot use this app');
+      expect(res.headers['set-cookie']).toBeUndefined();
+    });
+
     it('a platform admin gets MFA_SETUP_REQUIRED instead of a session (the 8 hour admin cookie comes from mfa/verify)', async () => {
       const user = await h.prisma.user.findFirstOrThrow();
       await h.prisma.roleAssignment.create({
