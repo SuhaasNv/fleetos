@@ -6,6 +6,18 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@fleetos/customer-web", "dev"],
       "port": 5173
+    },
+    {
+      "name": "fleet-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@fleetos/fleet-web", "dev"],
+      "port": 5174
+    },
+    {
+      "name": "admin-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@fleetos/admin-web", "dev"],
+      "port": 5175
     }
   ]
 }
