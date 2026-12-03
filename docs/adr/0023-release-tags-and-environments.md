@@ -37,7 +37,7 @@ How are builds named and tagged from a commit on `main` to production, so that a
 - Images are built once per commit. A tag only adds a name to an existing digest, so the build tested as a candidate is byte for byte the build released.
 - A GitHub Release is created for each final tag (and marked pre-release for candidates) with notes generated from the Conventional Commit titles since the last final release.
 - Every service reports its version and commit in `/health`, and each web app shows the version in its footer, so a bug report names the build.
-- Only the owner can create tags matching `v*` (GitHub tag ruleset).
+- `v*` tags can never be moved or deleted (tag ruleset). GitHub does not let a personal-account repository exempt the release workflow from a tag-creation rule, so creation is not restricted by a rule: only the owner and the release workflow have write access, and every tag still needs the owner's yes. Revisit if the repository moves to an organisation. (Amended 2026-12-03, see ADR-0024.)
 
 ### What each environment runs
 
