@@ -29,6 +29,7 @@ An ADR records one significant decision: the situation, the options, what was ch
 | [0021](0021-google-sign-in.md) | Google sign-in with OpenID Connect, handled by Identity | Accepted |
 | [0022](0022-vehicle-photo-storage.md) | Vehicle photos: local files now, DigitalOcean Spaces with the cluster | Proposed |
 | [0023](0023-release-tags-and-environments.md) | Release tags, release candidates and what each environment runs | Accepted |
+| [0024](0024-strict-ci-cd-gates.md) | Strict CI/CD gates from pull request to production | Proposed |
 
 ## Template
 
