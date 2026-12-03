@@ -36,6 +36,7 @@
 | End-to-end smoke test in CI (Playwright, real services, Compose) | 3 | Sprint 3 retro |
 | Docker images for gateway and notification; migration step for identity | 2 | Sprint 3 review "not done" |
 | Release workflow per ADR-0023: images pushed to GitHub Container Registry as `sha-<12>`, `workflow_dispatch` that tags `vX.Y.Z-rc.N` / `vX.Y.Z` on a green commit, adds version tags to the same images and writes the GitHub Release; version and commit in `/health` and the app footers; `v*` tag ruleset | 3 | ADR-0023 accepted 2026-12-02 |
+| Strict gates, Sprint 4 part (ADR-0024): PR-only `main` ruleset, immutable releases, dependency review, actionlint and zizmor in CI | 2 | ADR-0024 accepted 2026-12-03 |
 
 Total about 50 points, within one sprint at full capacity (50 hours). If it runs long, the admin web app shrinks to the operators page and categories move to a seeded list only.
 

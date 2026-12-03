@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Proposed (owner request, 2026-12-03) |
+| Status | Accepted (owner, 2026-12-03) |
 | Date | 2026-12-03 |
 | Requirements | NFR-DEP-001 to 003, NFR-SEC, [Delivery strategy](../engineering/delivery-strategy.md) sections 1, 4, 5 and 7, [ADR-0023](0023-release-tags-and-environments.md) |
 
