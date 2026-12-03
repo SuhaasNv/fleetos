@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Dates | Planned 2026-12-01 to 2026-12-12 (ahead of the roadmap's 2027-01-11, full capacity) |
-| Status | Review held 2026-12-03; waiting for the owner's acceptance |
+| Status | Closed (review accepted by the owner 2026-12-03; candidate v0.4.0-rc.1) |
 | Notion | [Sprint 4](https://app.notion.com/p/426339c78c3381f1bbccd296ae3643ee): backlog, status and acceptance criteria live there |
 | Related | [Fleet ERD](../architecture/04-data-model.md#2-fleet-fleet_db) · [API catalogue](../api/README.md) · [Business rules](../requirements/business-rules.md) · [ADR-0022 photos](../adr/0022-vehicle-photo-storage.md) · [Sprint 3](sprint-03.md) |
 
