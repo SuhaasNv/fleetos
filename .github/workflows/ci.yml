@@ -69,11 +69,63 @@ jobs:
 
   # ADR-0023: every green commit on main gets one image per service, tagged sha-<12> only
   # (never latest). The release workflow later adds version names to the same digests.
+  # Each platform builds on its own native runner (arm64 under QEMU crashed
+  # with "Illegal instruction" in fleet-service), then one job per service
+  # joins the two digests into the multi-arch sha-<12> tag.
   images:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [checks, e2e]
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          [gateway, identity-service, fleet-service, notification-service]
+        platform: [amd64, arm64]
+        include:
+          - platform: amd64
+            runner: ubuntu-24.04
+          - platform: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Short commit
+        run: echo "SHORT=${GITHUB_SHA:0:12}" >> "$GITHUB_ENV"
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: services/${{ matrix.service }}/Dockerfile
+          platforms: linux/${{ matrix.platform }}
+          outputs: type=image,name=ghcr.io/suhaasnv/fleetos/${{ matrix.service }},push-by-digest=true,name-canonical=true,push=true
+          build-args: |
+            VERSION=0.0.0-sha.${{ env.SHORT }}
+            GIT_SHA=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.service }}-${{ matrix.platform }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}-${{ matrix.platform }}
+      - name: Save digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: mkdir -p digests && touch "digests/${DIGEST#sha256:}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digest-${{ matrix.service }}-${{ matrix.platform }}
+          path: digests/*
+          retention-days: 1
+
+  images-manifest:
+    needs: images
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
@@ -83,28 +135,26 @@ jobs:
         service:
           [gateway, identity-service, fleet-service, notification-service]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: digest-${{ matrix.service }}-*
+          path: digests
+          merge-multiple: true
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Short commit
-        run: echo "SHORT=${GITHUB_SHA:0:12}" >> "$GITHUB_ENV"
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: services/${{ matrix.service }}/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ghcr.io/suhaasnv/fleetos/${{ matrix.service }}:sha-${{ env.SHORT }}
-          build-args: |
-            VERSION=0.0.0-sha.${{ env.SHORT }}
-            GIT_SHA=${{ github.sha }}
-          cache-from: type=gha,scope=${{ matrix.service }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+      - name: Create multi-arch sha tag
+        working-directory: digests
+        env:
+          IMAGE: ghcr.io/suhaasnv/fleetos/${{ matrix.service }}
+        run: |
+          refs=()
+          for d in *; do refs+=("$IMAGE@sha256:$d"); done
+          docker buildx imagetools create -t "$IMAGE:sha-${GITHUB_SHA:0:12}" "${refs[@]}"
+          docker buildx imagetools inspect "$IMAGE:sha-${GITHUB_SHA:0:12}"
 
   pr-title:
     if: github.event_name == 'pull_request'
