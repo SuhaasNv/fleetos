@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Proposed (owner request, 2026-12-03) |
+| Status | Accepted (owner, 2026-12-03) |
 | Date | 2026-12-03 |
 | Requirements | NFR-DEP-001 to 003, NFR-SEC, [Delivery strategy](../engineering/delivery-strategy.md) sections 1, 4, 5 and 7, [ADR-0023](0023-release-tags-and-environments.md) |
 
@@ -46,7 +46,7 @@ Every stage is a gate: if a check fails, the change stops there. No stage can be
 
 - **new:** the release workflow verifies each image's attestation (`gh attestation verify --repo SuhaasNv/fleetos`) before it adds a version tag. An image without valid provenance from this repository's CI cannot be released.
 - **new:** GitHub immutable releases are switched on, so a published release and its tag cannot be changed or moved.
-- `v*` tags can only be created by the release workflow (tag ruleset, exists in the plan).
+- `v*` tags can never be moved or deleted (tag ruleset). GitHub does not let a personal-account repository exempt the release workflow from a tag-creation rule, so creation is not restricted by a rule: only the owner and the release workflow have write access, and every tag still needs the owner's yes. Revisit if the repository moves to an organisation.
 
 ### Gate 4: deploy (from Sprint 10, when the cluster exists)
 
